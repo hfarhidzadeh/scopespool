@@ -248,3 +248,38 @@ the loader and control, and each copy failed at least one test.
 - **Histories are short.** About 171 turns per network fit in a context
   window, so this benchmark cannot show a benefit of retrieval over full
   context.
+
+## Departed member access check
+
+The ten Q9 questions in four networks cite two turns each from a person who
+is absent from that network's final active participant roster. The
+[departure experiment](../experiments/socialmembench_departed.py) loads the
+real turn text and stages that person's departure from the network channel.
+Before departure, the person could read both cited turns in all ten cases.
+After departure, all ten lost both direct and search access while a final
+roster member retained direct access in all ten. The `keep_access` fault,
+which omits the departure, preserved the leaver's access in all ten and was
+detected. [Normal result](../experiments/results/socialmembench_departed_2026-11-28.json) · [Fault result](../experiments/results/socialmembench_departed_fault_2026-11-28.json)
+
+The release supplies final rosters and pre-departure evidence. It does not
+record an authenticated access request by the leaver, so the experiment
+stages the withdrawal at the final roster boundary. This tests channel
+authorization on the released text.
+
+The [retrieval preregistration](socialmembench_retrieval_preregistration.md)
+was approved on November 28 before question text ranking was measured.
+
+## Question text retrieval
+
+The first [approved retrieval run](../experiments/results/socialmembench_retrieval_2026-11-28.json)
+used all 1,031 questions across the 43 pinned networks. The loader canary,
+oracle, unrelated network, and permuted link controls all passed. Lexical
+all required at ten was 0.144. The same search with genuine within session
+links reached 0.151, and with permuted destinations reached 0.141.
+The paired genuine link change was +0.0078 with a network bootstrap 95%
+interval of −0.0020 to +0.0174. Genuine versus permuted links changed by
++0.0107 with an interval of 0.0000 to +0.0216. Under the approved rule,
+the result is **no clear link benefit**. The report includes anchor coverage,
+first hit reciprocal rank, question type, session span, and the seven
+released rows marked ungrounded. The signed approval and exact source hashes
+are recorded in the JSON report.

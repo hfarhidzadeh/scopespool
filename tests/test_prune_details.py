@@ -297,16 +297,18 @@ class PrunePathTests(unittest.TestCase):
                     mock.patch.object(MemoryStore, "_memory_from_row",
                                       side_effect=AssertionError("per-row build")), \
                     mock.patch.object(MemoryStore, "_open",
-                                      wraps=store._open) as per_row_open:
+                                      wraps=store._open) as per_row_open, \
+                    mock.patch.object(store, "_pads", wraps=store._pads) as batched_pads:
                 previews = store.prune(as_of=AS_OF)
             self.assertTrue(previews)
             self.assertTrue(store._json_functions)
-            # Only the claim view (shared with search) opens text one row at a time.
+            # Both the claim view and candidate builder use batched pad reads.
             with closing(sqlite3.connect(path)) as connection:
                 keyed_claims = connection.execute(
                     "SELECT COUNT(*) FROM memories WHERE channel IS NOT NULL "
                     "AND memory_key IS NOT NULL AND stale_at IS NULL").fetchone()[0]
-            self.assertEqual(per_row_open.call_count, keyed_claims)
+            self.assertEqual(per_row_open.call_count, 0)
+            self.assertEqual(len(batched_pads.call_args_list[0].args[1]), keyed_claims)
 
     def test_missing_json_functions_select_the_fallback(self):
         class NoJson:

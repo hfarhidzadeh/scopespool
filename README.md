@@ -401,7 +401,9 @@ retracted text, and with `secure_delete` (the default, `secure_delete=False` to
 turn it off) SQLite overwrites the bytes of deleted and replaced rows: in the
 retraction experiment the raw database file held a retracted word in 0 of 500
 trials, against 495 of 500 without it. Copies of the file made earlier,
-backups, rollback journals and the filesystem's own remnants are not covered. When
+backups, rollback journals, WAL files and the filesystem's own remnants are not covered. A
+[physical-file scan](experiments/results/physical_erasure.md) found a retracted
+plaintext canary in the live WAL until a truncate checkpoint. When
 deriving from another memory, the caller must carry forward its complete raw
 source-message list and preserve the parent's channel restrictions; the store
 does not track parent-memory dependencies or verify that source text supports

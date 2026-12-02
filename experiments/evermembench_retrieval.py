@@ -67,10 +67,12 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import platform
 import re
 import sys
-from concurrent.futures import ProcessPoolExecutor
+import tempfile
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -314,6 +316,34 @@ def render(report: dict) -> str:
     return "\n".join(lines)
 
 
+def checkpoint_path(directory: Path, topic: str) -> Path:
+    return directory / f"topic_{topic}.json"
+
+
+def save_checkpoint(directory: Path, topic: str, identity: dict, row: dict) -> None:
+    """Publish one completed topic atomically, so interruption cannot lose it."""
+    directory.mkdir(parents=True, exist_ok=True)
+    target = checkpoint_path(directory, topic)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=directory,
+                                     prefix=f".{target.name}.", delete=False) as handle:
+        temporary = Path(handle.name)
+        json.dump({"identity": identity, "row": row}, handle)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, target)
+
+
+def load_checkpoint(directory: Path, topic: str, identity: dict) -> dict | None:
+    target = checkpoint_path(directory, topic)
+    if not target.exists():
+        return None
+    saved = json.loads(target.read_text(encoding="utf-8"))
+    if saved.get("identity") != identity or saved.get("row", {}).get("topic") != topic:
+        raise ValueError(f"checkpoint does not match this run: {target}")
+    return saved["row"]
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data", type=Path, required=True)
@@ -326,6 +356,8 @@ def main(argv=None) -> int:
     parser.add_argument("--hybrid", choices=("ngram", "minilm"), default="ngram")
     parser.add_argument("--control-report", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 6), default=1)
+    parser.add_argument("--checkpoint-dir", type=Path,
+                        help="durable per-topic results; defaults to ignored data/ directory")
     args = parser.parse_args(argv)
     results = (ROOT / "experiments" / "results").resolve()
     if not args.smoke and not args.approved:
@@ -344,12 +376,28 @@ def main(argv=None) -> int:
     output = args.output or results / "evermembench_retrieval.json"
     hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in SOURCES}
     given = accepted_control(args.control_report, topics, limit) if args.control_report else None
-    jobs = [(args.data, topic, limit, args.hybrid, given is None) for topic in topics]
+    checkpoint_dir = args.checkpoint_dir or ROOT / "data" / "evermembench_retrieval_checkpoints"
+    identity = {"dataset": DATASET, "revision": REVISION, "hybrid": args.hybrid,
+                "question_limit": limit, "code_sha256": hashes,
+                "input_sha256": {f"{t}/{n}": d for t in topics
+                                 for n, d in zip(("dialogue.json", f"qa_{t}.json"), FILE_HASHES[t])},
+                "run_canary": given is None}
+    completed = {topic: load_checkpoint(checkpoint_dir, topic, identity) for topic in topics}
+    jobs = [(args.data, topic, limit, args.hybrid, given is None)
+            for topic in topics if completed[topic] is None]
     if args.workers == 1:
-        rows = list(map(run_topic, jobs))
-    else:
+        for job in jobs:
+            row = run_topic(job)
+            save_checkpoint(checkpoint_dir, row["topic"], identity, row)
+            completed[row["topic"]] = row
+    elif jobs:
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            rows = list(pool.map(run_topic, jobs))
+            futures = {pool.submit(run_topic, job): job[1] for job in jobs}
+            for future in as_completed(futures):
+                row = future.result()
+                save_checkpoint(checkpoint_dir, row["topic"], identity, row)
+                completed[row["topic"]] = row
+    rows = [completed[topic] for topic in topics]
     for path, digest in hashes.items():
         if digest != hashlib.sha256((ROOT / path).read_bytes()).hexdigest():
             raise RuntimeError(f"source file changed during run: {path}")

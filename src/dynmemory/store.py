@@ -2842,18 +2842,26 @@ class MemoryStore:
             edge_filter = " AND relationships.target_id IN ({})".format(placeholders)
             edge_parameters = only
 
-        groups: dict[tuple[str, str], list[sqlite3.Row]] = {}
-        for row in connection.execute(
+        claim_rows = connection.execute(
             """
             SELECT {} FROM memories
             WHERE channel IS NOT NULL AND memory_key IS NOT NULL{}{}
             ORDER BY created_at, rowid
             """.format(self._CLAIM_COLUMNS, claim_filter, visible),
             claim_parameters + visible_parameters,
-        ):
-            groups.setdefault((row["channel"], row["memory_key"]), []).append(
-                self._plain_claim(row)
-            )
+        ).fetchall()
+        pads = self._pads(connection, [
+            "m:" + row["id"] for row in claim_rows
+            if row["content"].startswith(self._SEALED)
+        ])
+        groups: dict[tuple[str, str], list[dict]] = {}
+        for row in claim_rows:
+            claim = dict(row)
+            if claim["content"].startswith(self._SEALED):
+                claim["content"] = self._open_sealed(
+                    claim["content"], pads.get("m:" + claim["id"])
+                )
+            groups.setdefault((row["channel"], row["memory_key"]), []).append(claim)
         same = self._same_claim()
         replaced: dict[str, tuple[str, str]] = {}
         statuses: dict[str, str] = {}
@@ -3466,35 +3474,77 @@ class MemoryStore:
                     for memory in memories
                 ]
             return memories
-        (encoded,) = connection.execute(
-            """
-            SELECT json_group_array(json_array(
-                id, kind, content, memory_key, source, created_at, updated_at,
-                last_accessed_at, access_count, archived_at, superseded_by,
-                channel, speaker, asserted_as_admin, fact_subject,
-                asserted_as_delegate, stale_at))
-            FROM memories WHERE id IN (SELECT value FROM json_each(?))
-            """,
-            (json.dumps([item[0] for item in scored], ensure_ascii=False),),
-        ).fetchone()
-        rows = {row[0]: row for row in json.loads(encoded)}
-        pads: dict = {}
-        if self.key_path is not None:
-            sealed = [
-                "m:" + memory_id for memory_id, row in rows.items()
-                if row[2].startswith(self._SEALED)
-            ]
-            if sealed:
+        ids = [item[0] for item in scored]
+        rows = {}
+        # Keep JSON well below SQLite's length limit even when many candidate
+        # texts are large. The estimate allows for escaped text and metadata.
+        # Python 3.9 exposes no getlimit; SQLite's default is at least 1 GB
+        # there, and the fixed cap still keeps each aggregate small.
+        length_limit = (
+            connection.getlimit(sqlite3.SQLITE_LIMIT_LENGTH)
+            if hasattr(connection, "getlimit") else 1_000_000_000
+        )
+        budget = min(8 * 1024 * 1024, length_limit // 8)
+        row_sizes = {}
+        for start in range(0, len(ids), self._ID_CHUNK):
+            chunk = ids[start:start + self._ID_CHUNK]
+            row_sizes.update(connection.execute(
+                "SELECT id, length(CAST(content AS BLOB)) FROM memories WHERE id IN ({})".format(
+                    ",".join("?" for _ in chunk)
+                ),
+                chunk,
+            ))
+
+        def read_chunk(chunk: list[str]) -> None:
+            placeholders = ",".join("?" for _ in chunk)
+            try:
                 (encoded,) = connection.execute(
                     """
-                    SELECT json_group_object(id, hex(pad)) FROM keys.pads
-                    WHERE id IN (SELECT value FROM json_each(?))
-                    """,
-                    (json.dumps(sealed, ensure_ascii=False),),
+                    SELECT json_group_array(json_array(
+                        id, kind, content, memory_key, source, created_at, updated_at,
+                        last_accessed_at, access_count, archived_at, superseded_by,
+                        channel, speaker, asserted_as_admin, fact_subject,
+                        asserted_as_delegate, stale_at))
+                    FROM memories WHERE id IN ({})
+                    """.format(placeholders), chunk,
                 ).fetchone()
-                pads = {
-                    key_id: bytes.fromhex(pad) for key_id, pad in json.loads(encoded).items()
-                }
+            except sqlite3.DataError:
+                if len(chunk) == 1:
+                    # A row can fit SQLite's limit while its JSON escaped
+                    # representation cannot. Read that row without JSON;
+                    # SQLite still raises if the row itself exceeds the limit.
+                    row = self._rows_by_id(connection, chunk)[chunk[0]]
+                    columns = (
+                        "id", "kind", "content", "memory_key", "source",
+                        "created_at", "updated_at", "last_accessed_at",
+                        "access_count", "archived_at", "superseded_by",
+                        "channel", "speaker", "asserted_as_admin",
+                        "fact_subject", "asserted_as_delegate", "stale_at",
+                    )
+                    rows[chunk[0]] = tuple(row[column] for column in columns)
+                    return
+                middle = len(chunk) // 2
+                read_chunk(chunk[:middle])
+                read_chunk(chunk[middle:])
+                return
+            rows.update((row[0], row) for row in json.loads(encoded))
+
+        chunk = []
+        estimated = 0
+        for memory_id in ids:
+            size = 4 * row_sizes[memory_id] + 512
+            if chunk and (estimated + size > budget or len(chunk) == self._ID_CHUNK):
+                read_chunk(chunk)
+                chunk, estimated = [], 0
+            chunk.append(memory_id)
+            estimated += size
+        if chunk:
+            read_chunk(chunk)
+
+        pads = self._pads(connection, [
+            "m:" + memory_id for memory_id, row in rows.items()
+            if row[2].startswith(self._SEALED)
+        ])
         kinds: dict = {}
         memories = []
         for item in scored:

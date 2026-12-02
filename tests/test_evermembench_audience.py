@@ -254,8 +254,14 @@ class NGramTests(unittest.TestCase):
         self.assertEqual(report["embedder_model"], "ngram-hash:n=3:d=512")
         self.assertIn("hybrid search (lexical + NGramHashEmbedder", text)
         self.assertIn("`ngram-hash:n=3:d=512`), limit 10.", text)
+        semantic = audience.make_embedder("minilm")
+        self.assertEqual(
+            semantic.name,
+            "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+        )
+        self.assertEqual(semantic.min_similarity, 0.3)
         with self.assertRaises(ValueError):
-            audience.make_embedder("minilm")
+            audience.make_embedder("unknown")
 
 
 class MainTests(unittest.TestCase):

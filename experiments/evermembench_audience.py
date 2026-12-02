@@ -84,6 +84,12 @@ variant is inconclusive, not passed. Reports record the embedder. Limit of the
 variant: the n-gram embedder is a spelling baseline, not a semantic model, so
 this tests the vector path's isolation, not a semantic embedder's.
 
+MiniLM variant, added 2026-11-28 before its recorded run. ``--embedder minilm``
+uses the cached all-MiniLM-L6-v2 model with the same five topics, staged
+askers, search limit, four rules, score tolerance and leak fault. Embeddings
+are cached within each topic so identical texts in the FULL and VISIBLE
+stores use exactly the same vector. The model runs offline.
+
 Run from the repository root, with the pinned dataset checkout:
 
     python3 -I experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic
@@ -93,6 +99,9 @@ Run from the repository root, with the pinned dataset checkout:
         --smoke --output /tmp/evermembench_audience_smoke
     python3 -I experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic \\
         --embedder ngram --output /tmp/evermembench_audience_ngram
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 -I \\
+        experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic \\
+        --embedder minilm --output /tmp/evermembench_audience_minilm
 """
 
 from __future__ import annotations
@@ -126,6 +135,7 @@ CHECKS = ("determinism", "power", "noninterference", "no_hidden")
 RESULTS = ROOT / "experiments" / "results"
 EMBEDDERS = {
     "ngram": "NGramHashEmbedder, character 3-grams, 512 dimensions, min_similarity 0.25",
+    "minilm": "SentenceTransformerEmbedder, all-MiniLM-L6-v2, min_similarity 0.3",
 }
 SOURCES = {
     "script": Path(__file__).resolve(),
@@ -160,6 +170,12 @@ def make_embedder(name):
     """None (lexical search) or a fresh embedder for this name."""
     if name is None:
         return None
+    if not isinstance(name, str):
+        return name
+    if name == "minilm":
+        from dynmemory import SentenceTransformerEmbedder
+        from dynmemory.evaluation import CachedEmbedder
+        return CachedEmbedder(SentenceTransformerEmbedder())
     if name != "ngram":
         raise ValueError("unknown embedder: {}".format(name))
     from dynmemory import NGramHashEmbedder  # the same package as MemoryStore
@@ -215,7 +231,8 @@ def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder
     queries = [query for query in suite["queries"] if "cross_group" in query.get("tags", ())]
     if limit is not None:
         queries = queries[:limit]
-    full, full_ids = build_store(suite, power_viewer=True, embedder=embedder)
+    model = make_embedder(embedder)
+    full, full_ids = build_store(suite, power_viewer=True, embedder=model)
     visible_stores, rows, skipped = {}, [], []
     try:
         for query in queries:
@@ -225,7 +242,7 @@ def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder
                 continue
             groups = frozenset(members[asker])
             if groups not in visible_stores:
-                visible_stores[groups] = build_store(suite, channels=groups, embedder=embedder)
+                visible_stores[groups] = build_store(suite, channels=groups, embedder=model)
             visible, visible_ids = visible_stores[groups]
             full_keys, full_scores = ranked(
                 full, full_ids, query["query"], None if fault == "leak" else [asker])

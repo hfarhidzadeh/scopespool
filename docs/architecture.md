@@ -418,10 +418,12 @@ injected fault is detected, so a passing experiment means something.
 - A validated update detector or semantic equivalence. The interfaces and
   baselines exist; measuring them on LongMemEval waits for the human review of
   the knowledge-update labels.
-- Erasure from backups of the key file, from rollback journals and from the
-  filesystem's own remnants. With `key_path`, earlier copies of the main
-  database cannot be read for retracted rows; with `secure_delete`, the file
-  itself keeps no deleted bytes.
+- Erasure from backups of the key file, from rollback journals, WAL files and
+  the filesystem's own remnants. With `key_path`, earlier copies of the main
+  database cannot be read for retracted rows. With `secure_delete`, the main
+  file keeps no deleted bytes in the checked experiments, while a
+  [physical-file scan](../experiments/results/physical_erasure.md) found the
+  old plaintext in a live WAL until a truncate checkpoint.
 - Persistent token revocation (revocations live in the authority instance)
   and authentication for the CLI, which stays an administrative tool.
 - Semantic conflict detection across different keys.

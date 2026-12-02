@@ -1,0 +1,142 @@
+{
+  "smoke": false,
+  "memories": 1024,
+  "readers": 8,
+  "searches_per_reader": 12,
+  "python": "3.9.6",
+  "sqlite": "3.39.5",
+  "source_sha256": {
+    "src/dynmemory/store.py": "d8a515e76d01d326c6a2bea3470dc8b25a0ce9876009ae2d298dccad38f20fa7",
+    "src/dynmemory/server.py": "44923cdeb768a87f4934a6600f55ebe687fcd20d0b253090f52f99226e9eab85",
+    "src/dynmemory/auth.py": "9bac91d71e0eb03bae3b30aa0c3455e97b7e3fb018b50121eae4ac9dee08df37",
+    "src/dynmemory/cli.py": "081d97a3e6eeff0b91c9aaed431884b5d36b9bba82124438ca2d2f1595d3d741",
+    "experiments/private_retention_scale.py": "ca1dbf2705220be702bec66e4f23e77e0cbe05b139ed1b467014aa9a1a833c62",
+    "experiments/private_retention_socket.py": "c596c7250cce86925f5f2c22e691a8c6aa0e25d5f9f774089033b545187b7a49",
+    "experiments/private_retention_socket_processes.py": "d30545ba99943d5fd043c38d2754f2de6731b1382e5815fbbcf3dffe15435b7a"
+  },
+  "exact_search_outputs": true,
+  "completed_without_errors": true,
+  "arms": [
+    {
+      "processes": 1,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 459.5517150000008,
+          "p95_ms": 581.9656299999991
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.2792454999995826,
+          "p95_ms": 3.4917370000009385
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 5.302356232999999,
+      "successful_searches_per_second": 18.105158495864494,
+      "archived": 877,
+      "retained_ok": true
+    },
+    {
+      "processes": 2,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 127.70994700000048,
+          "p95_ms": 249.95141600000005
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.4914799999997683,
+          "p95_ms": 3.325441999997736
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.6189963559999985,
+      "successful_searches_per_second": 59.29599510475988,
+      "archived": 877,
+      "retained_ok": true
+    },
+    {
+      "processes": 1,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 352.9277920000009,
+          "p95_ms": 742.1349229999983
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 10.245625999999675,
+          "p95_ms": 19.48248599999758
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 4.866343563000001,
+      "successful_searches_per_second": 19.72733711814173,
+      "archived": 877,
+      "retained_ok": true
+    },
+    {
+      "processes": 2,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 128.60857849999974,
+          "p95_ms": 195.27755900000088
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 9.194793999999007,
+          "p95_ms": 12.002065000000783
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.5625348690000003,
+      "successful_searches_per_second": 61.438628925726704,
+      "archived": 877,
+      "retained_ok": true
+    }
+  ],
+  "limitation": "Token revocations are process-local; worker processes do not share them."
+}
