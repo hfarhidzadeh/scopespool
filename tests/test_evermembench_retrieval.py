@@ -145,7 +145,8 @@ class ApprovalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(retrieval, "read_topic_files", distinct):
             output = Path(tmp) / "smoke.json"
-            code, _ = self.quiet(["--data", "unused", "--smoke", "--output", str(output)])
+            code, _ = self.quiet(["--data", "unused", "--smoke", "--output", str(output),
+                                  "--checkpoint-dir", str(Path(tmp) / "checkpoints")])
             report = json.loads(output.read_text())
             text = output.with_suffix(".md").read_text()
         self.assertEqual(code, 0)

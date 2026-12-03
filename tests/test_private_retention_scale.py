@@ -5,6 +5,7 @@ import io
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "experiments" / "private_retention_scale.py"
@@ -137,7 +138,7 @@ class WorkloadTests(unittest.TestCase):
         both = scale.parse_args(["--size", "4096", "--size", "256"])
         self.assertEqual((both.sizes, both.repetitions), (((256, 2), (4096, 8)), 4))
         for bad in (["--size", "2048"], ["--repetitions", "0"], ["--smoke", "--size", "256"],
-                    ["--smoke", "--repetitions", "2"], ["--embedder", "minilm"]):
+                    ["--smoke", "--repetitions", "2"], ["--embedder", "unknown"]):
             with self.subTest(bad=bad), self.assertRaises(SystemExit), \
                     contextlib.redirect_stderr(io.StringIO()):
                 scale.parse_args(bad)
@@ -146,7 +147,14 @@ class WorkloadTests(unittest.TestCase):
         self.assertIsNone(scale.make_embedder(None))
         self.assertEqual(type(scale.make_embedder("ngram")).__name__, "NGramHashEmbedder")
         with self.assertRaises(ValueError):
-            scale.make_embedder("minilm")
+            scale.make_embedder("unknown")
+
+    def test_the_minilm_option_constructs_the_sentence_transformer_embedder(self):
+        args = scale.parse_args(["--smoke", "--embedder", "minilm"])
+        self.assertEqual(args.embedder, "minilm")
+        with patch("dynmemory.SentenceTransformerEmbedder") as constructor:
+            self.assertIs(scale.make_embedder(args.embedder), constructor.return_value)
+            constructor.assert_called_once_with()
 
     def test_an_alternate_source_must_be_the_one_imported(self):
         loaded = scale.store_source()
