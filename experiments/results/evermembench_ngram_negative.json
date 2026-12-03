@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "questions": 2400,
+  "eligible": 2212,
+  "all_required_at_10": 0.0,
+  "group_coverage_at_10": 0.008270185711415369,
+  "limits": {
+    "all_required_at_10": 0.02,
+    "group_coverage_at_10": 0.1
+  },
+  "topics": [
+    {
+      "topic": "01",
+      "shuffled_questions_from": "05",
+      "questions": 493,
+      "eligible": 462,
+      "all_required": 0.0,
+      "group_coverage_sum": 2.385714285714286
+    },
+    {
+      "topic": "02",
+      "shuffled_questions_from": "01",
+      "questions": 488,
+      "eligible": 444,
+      "all_required": 0.0,
+      "group_coverage_sum": 5.651587301587303
+    },
+    {
+      "topic": "03",
+      "shuffled_questions_from": "02",
+      "questions": 471,
+      "eligible": 433,
+      "all_required": 0.0,
+      "group_coverage_sum": 2.9603174603174605
+    },
+    {
+      "topic": "04",
+      "shuffled_questions_from": "03",
+      "questions": 467,
+      "eligible": 439,
+      "all_required": 0.0,
+      "group_coverage_sum": 3.8825396825396825
+    },
+    {
+      "topic": "05",
+      "shuffled_questions_from": "04",
+      "questions": 481,
+      "eligible": 434,
+      "all_required": 0.0,
+      "group_coverage_sum": 3.413492063492064
+    }
+  ],
+  "source_sha256": {
+    "src/dynmemory/store.py": "dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6",
+    "src/dynmemory/evermembench.py": "0193ed7f96ef12c5891c6ef7a5c50fe1edf48bb93efbb85523cca31224948a80",
+    "experiments/evermembench_retrieval.py": "5b468cee161c251e65001545156a6052ff710bee8886c58cbe8abb2e18417e68",
+    "experiments/evermembench_ngram_negative.py": "d4fac4b82eeddbdba0fa0797db4a418b3c6ba879111fb021051893faf23cccb8"
+  },
+  "input_sha256": {
+    "01/dialogue.json": "16e4fc66c47eb742cc75097ab5ea6d95e1fae8963841391e58a8e4ec35ace2dc",
+    "01/qa_01.json": "358e22d138e24c5e655fc2c09e7f63e22e25603a065d65c946ab30ed57884d3c",
+    "02/dialogue.json": "37008035d1f7804a12079e4475f612a2b194b3c1c321c7a674e50d8ee57f4e0f",
+    "02/qa_02.json": "46ac2dbe2e88b0752f9777feae4c430b033137dd84f1fe1bd749338dc4b1b446",
+    "03/dialogue.json": "eeb18a989e6b4f59ae23d91fcc69d8ddbee8c917793c81ae623ecee9388dc8b5",
+    "03/qa_03.json": "81b35a8349bdbfb0f5232dfb00a48779170f3eaa2b499ad5b09de5704c19d9e7",
+    "04/dialogue.json": "3870ce44dfef56cebdc0236c19825eb0c5ea84e028b466e9f9fdb59349cbd56c",
+    "04/qa_04.json": "47579156659cdedab6419d5ffa2f3030ca2a917bd3c3f134eaf16db318769797",
+    "05/dialogue.json": "0434cd414d01ed4fb22e37c016ee647c3d0ea5e94fe1edf7d72dcf4ae42158e8",
+    "05/qa_05.json": "2e5038135dcc6f8ae98b3bcbf956f0d03f9086335436c84504552a2124910d2b"
+  }
+}
