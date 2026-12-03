@@ -1,5 +1,7 @@
 # Physical retraction scan
 
+Rerun December 3, 2026, on Python 3.9.6 and SQLite 3.39.5 with store SHA-256 `dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6`. All scan outcomes match the previous report; the source hash now includes the singleton prune JSON fallback.
+
 The experiment plants one unique text canary in a source message and a derived memory, then retracts the source. It scans the SQLite database file and any live `-wal` and `-journal` files for those exact bytes before retraction, after retraction, and after a WAL truncate checkpoint. The keyed arm uses a separate one-time-pad database.
 
 | Mode | Keyed | Before retraction | During retraction, before commit | After retraction | After checkpoint |

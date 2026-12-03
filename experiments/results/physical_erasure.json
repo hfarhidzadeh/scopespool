@@ -2,7 +2,7 @@
   "canary": "unique_retracted_canary_8f4d2a91c6b743e0",
   "python": "3.9.6",
   "sqlite": "3.39.5",
-  "store_sha256": "d8a515e76d01d326c6a2bea3470dc8b25a0ce9876009ae2d298dccad38f20fa7",
+  "store_sha256": "dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6",
   "trials": [
     {
       "journal_mode": "WAL",

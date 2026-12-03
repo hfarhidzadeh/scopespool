@@ -98,19 +98,37 @@ identical to run 2: 2,212 of 2,212, no unplanted-token hits. The
 [fault check](../experiments/results/evermembench_control_fault.md) again
 failed every project 01 question (0 of 444).
 
-## Retrieval experiment (draft, not run)
+## Retrieval experiment
 
-`experiments/evermembench_retrieval.py` holds a draft pre-registration, dated
-2026-11-26 and awaiting the researcher's approval. It would compare lexical
-and hybrid search, each with and without links, on all-required@10, group
-coverage@10 and first-hit reciprocal rank, by the number of evidence groups a
-question needs (1, 2–3, 4–10; questions with more than ten are reported
-separately because they cannot reach all-required@10). Before any reading, the
-canary control must pass, an oracle ranking must score 1.0, and questions
-searched in another topic's store must score near zero. Comparisons use paired
-bootstrap intervals and sign-flip tests with a Holm adjustment. The script
-exits before reading data unless `--approved` is passed; `--smoke` writes only
-outside `experiments/results/`. A full run is estimated at one to two hours.
+The [approved retrieval run](../experiments/results/evermembench_retrieval.md)
+completed all five projects with the rule dated 2026-11-26. It compared lexical
+and n-gram hybrid search, each with and without links, on all-required@10,
+group coverage@10 and first-hit reciprocal rank. Of 2,400 questions, 2,212
+were eligible for all-required@10; the 188 with more than ten evidence entries
+are reported separately. The canary, oracle and shuffled-topic controls all
+passed. The report records the pinned input hashes, source hashes and Python
+3.9.6 runtime.
+
+The paired all-required@10 change for the n-gram hybrid versus lexical search
+was -0.019 (95% bootstrap interval [-0.026, -0.013]); the preset rule classified
+this as harm. Links changed the measure by +0.001 (interval [-0.002, +0.004]),
+which did not meet the rule for a clear effect. The report includes cohort,
+question-type and group-span tables. These are evidence retrieval results;
+they do not measure answer correctness, and the n-gram embedder only matches
+spelling.
+
+The main run's shuffled-topic control used lexical search. The separate
+[n-gram shuffled control](../experiments/results/evermembench_ngram_negative.json)
+also passed: all-required@10 was 0.0000 and group coverage@10 was 0.00827 over
+2,212 eligible questions, below the fixed 0.02 and 0.10 limits respectively.
+
+Comparisons use paired bootstrap intervals and sign-flip tests with a Holm
+adjustment. The runner requires `--approved` for recorded runs; `--smoke`
+writes only outside `experiments/results/`. It saves each completed topic
+under `data/evermembench_retrieval_checkpoints/` by default and rejects cached
+results whose input or source hashes do not match the current run. A topic's
+work is saved only after that topic finishes; an interruption can still lose
+its unfinished work. Full runs can take several hours on a loaded machine.
 
 ## Audience test
 
@@ -163,6 +181,10 @@ failed rule 3 in 791 of 791 and rule 4 in 749 of 791. The store has changed
 since only in how prune reads its candidates, which search does not use. The
 n-gram embedder matches spelling, not meaning, so this tests the vector path's
 isolation, not a semantic model's.
+
+**MiniLM.** The runner supports `--embedder minilm` with the same audience
+rules and leak fault. The full MiniLM audience and fault reports are pending;
+the recorded n-gram results do not establish isolation for that model.
 
 Limits: the asker is staged, since the dataset names none; membership is
 inferred from who posted, so members who never posted are missing; membership
