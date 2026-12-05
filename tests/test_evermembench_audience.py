@@ -280,5 +280,72 @@ class MainTests(unittest.TestCase):
                           loader=lambda topic: suite())
 
 
+class CheckpointTests(unittest.TestCase):
+    def loader(self, topic):
+        data = suite()
+        data["id"] = topic
+        return data
+
+    def invoke(self, directory, extra=()):
+        output = Path(directory) / "report"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = audience.main(["--topic", "01", "--topic", "02", "--output", str(output),
+                                  *extra], loader=self.loader)
+        return code, json.loads(output.with_suffix(".json").read_text())
+
+    def test_interrupted_run_resumes_only_missing_topic_and_matches_fresh_run(self):
+        original = audience.run_suite
+        def interrupt(data, **kwargs):
+            if data["id"] == "02":
+                raise RuntimeError("interrupted")
+            return original(data, **kwargs)
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as fresh:
+            with mock.patch.object(audience, "run_suite", side_effect=interrupt):
+                with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                    self.invoke(directory)
+            self.assertTrue((Path(directory) / "report.checkpoints" / "topic_01.json").exists())
+            with mock.patch.object(audience, "run_suite", wraps=original) as run, \
+                    mock.patch.object(audience, "check_determinism", return_value=True) as check:
+                code, resumed = self.invoke(directory)
+                self.assertEqual([call.args[0]["id"] for call in run.call_args_list], ["02"])
+                check.assert_called_once()
+            with mock.patch.object(audience, "run_suite", side_effect=AssertionError("must resume")), \
+                    mock.patch.object(audience, "check_determinism", side_effect=AssertionError("must resume")):
+                self.assertEqual(self.invoke(directory), (code, resumed))
+            self.assertEqual(self.invoke(fresh), (code, resumed))
+
+    def test_resume_refuses_different_seed_fault_smoke_embedder_inputs_and_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.invoke(directory)
+            for options in (["--seed", "1"], ["--fault", "leak"], ["--smoke"], ["--embedder", "ngram"]):
+                with self.subTest(options=options), self.assertRaisesRegex(ValueError, "does not match"):
+                    self.invoke(directory, options)
+            with mock.patch.object(self, "loader", return_value={"id": "changed"}), \
+                    self.assertRaisesRegex(ValueError, "does not match"):
+                self.invoke(directory)
+            with mock.patch.object(audience, "sha256", return_value="changed"), \
+                    self.assertRaisesRegex(ValueError, "does not match"):
+                self.invoke(directory)
+            with mock.patch.object(audience, "model_provenance", return_value={"weights": "changed"}), \
+                    self.assertRaisesRegex(ValueError, "does not match"):
+                self.invoke(directory)
+
+    def test_corrupt_result_is_rejected_and_failed_replace_preserves_previous_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audience.write_checkpoint(root, "topic_01", {"identity": 1}, {"value": "old"})
+            with mock.patch.object(audience.os, "replace", side_effect=OSError("interrupted")), \
+                    self.assertRaises(OSError):
+                audience.write_checkpoint(root, "topic_01", {"identity": 1}, {"value": "new"})
+            self.assertEqual(audience.read_checkpoint(root, "topic_01", {"identity": 1}), {"value": "old"})
+            self.assertEqual(len(list(root.iterdir())), 1)
+            path = root / "topic_01.json"
+            saved = json.loads(path.read_text())
+            saved["result"]["value"] = "changed"
+            path.write_text(json.dumps(saved))
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                audience.read_checkpoint(root, "topic_01", {"identity": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

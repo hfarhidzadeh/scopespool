@@ -186,6 +186,14 @@ isolation, not a semantic model's.
 rules and leak fault. The full MiniLM audience and fault reports are pending;
 the recorded n-gram results do not establish isolation for that model.
 
+Audience runs save completed topics and the determinism check in a checkpoint
+directory. Use `--checkpoint-dir` to choose a durable location and reuse it
+when resuming the same command. Checkpoints validate the dataset, source,
+runtime, model and run options before reuse; a mismatched checkpoint is refused.
+Normal and leak-fault runs need separate checkpoint directories. Progress
+messages identify store construction, visible-group comparisons and completed
+topics. An interrupted topic must be recomputed.
+
 Limits: the asker is staged, since the dataset names none; membership is
 inferred from who posted, so members who never posted are missing; membership
 is not dated, so a member reads a group's whole history; there is no roster;
