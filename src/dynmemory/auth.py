@@ -7,8 +7,9 @@ a valid token into a reader and a writer bound to that member, so the caller
 never chooses the identity itself.
 
 A token carries the member ID, an expiry time and a random nonce, and can be
-revoked before it expires. Revocations are kept in memory by the authority
-instance; persist them yourself if the authority is restarted. Keep the secret
+revoked before it expires. Revocations default to memory in the authority
+instance. Supplying ``revocation_path`` uses a shared SQLite database and
+checks it at every verification, including after a restart. Keep the secret
 out of the database and out of the hands of whoever presents tokens.
 """
 
@@ -18,8 +19,12 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import secrets
+import sqlite3
+import stat
 import time
+from contextlib import closing
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
@@ -43,7 +48,8 @@ class TokenAuthority:
 
     MIN_SECRET_BYTES = 32
 
-    def __init__(self, secret: bytes, *, clock: Callable[[], float] = time.time) -> None:
+    def __init__(self, secret: bytes, *, clock: Callable[[], float] = time.time,
+                 revocation_path=None) -> None:
         if not isinstance(secret, (bytes, bytearray)) or len(secret) < self.MIN_SECRET_BYTES:
             raise ValueError(
                 "secret must be at least {} random bytes".format(self.MIN_SECRET_BYTES)
@@ -51,6 +57,30 @@ class TokenAuthority:
         self._secret = bytes(secret)
         self._clock = clock
         self._revoked: set = set()
+        self.revocation_path = str(revocation_path) if revocation_path is not None else None
+        if self.revocation_path is not None:
+            descriptor = os.open(self.revocation_path, os.O_CREAT | os.O_RDWR |
+                                 getattr(os, "O_NOFOLLOW", 0), 0o600)
+            try:
+                mode = os.fstat(descriptor).st_mode
+                if not stat.S_ISREG(mode) or stat.S_IMODE(mode) != 0o600:
+                    raise ValueError("revocation database must be a regular owner-only (0600) file")
+            finally:
+                os.close(descriptor)
+            with closing(sqlite3.connect(self.revocation_path)) as connection, connection:
+                connection.execute("CREATE TABLE IF NOT EXISTS revoked_tokens (digest TEXT PRIMARY KEY)")
+
+    def _revocation_key(self, claims: dict) -> str:
+        # Key the signed nonce, not its textual token encoding (base64 aliases
+        # must not bypass revocation). HMAC namespaces separate authorities.
+        return self._sign(json.dumps(claims.get("n")).encode()).hex()
+
+    def _is_revoked(self, claims: dict) -> bool:
+        if self.revocation_path is None:
+            return claims.get("n") in self._revoked
+        with closing(sqlite3.connect(self.revocation_path)) as connection:
+            return connection.execute("SELECT 1 FROM revoked_tokens WHERE digest=?",
+                                      (self._revocation_key(claims),)).fetchone() is not None
 
     @staticmethod
     def generate_secret() -> bytes:
@@ -96,13 +126,19 @@ class TokenAuthority:
         claims = self._claims(token)
         if not isinstance(claims.get("e"), (int, float)) or claims["e"] <= self._clock():
             raise AuthenticationError("token expired")
-        if claims.get("n") in self._revoked:
+        if self._is_revoked(claims):
             raise AuthenticationError("token revoked")
         return claims["m"]
 
     def revoke(self, token: str) -> None:
-        """Refuse this token from now on (for this authority instance)."""
-        self._revoked.add(self._claims(token).get("n"))
+        """Refuse this token on later checks; persist when revocation_path is set."""
+        claims = self._claims(token)
+        if self.revocation_path is None:
+            self._revoked.add(claims.get("n"))
+        else:
+            with closing(sqlite3.connect(self.revocation_path)) as connection, connection:
+                connection.execute("INSERT OR IGNORE INTO revoked_tokens VALUES (?)",
+                                   (self._revocation_key(claims),))
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,24 @@
 # Decision on a lexical term index
 
-**2026-11-26. Defer a persistent index.** First measure the lean search and prune paths on the same Python 3.9 workload. At 1,024 memories, the current server handled about 21–23 concurrent searches/s with four authenticated clients in both retention modes. The scratch prototype's roughly 9–12 ms measured lexical scoring on a prebuilt index. It excluded index construction, updates, decryption, graph retrieval, and socket traffic. [Python 3.9 scale workload](../experiments/results/private_retention_scale_py39.md) · [Socket measurements](../experiments/results/private_retention_socket.md)
+**2026-12-06 recommendation: continue to defer a production persistent index.** The lean paths have now been measured. Lexical scoring remains a candidate for optimization, but the concurrent search profile and runtime comparisons justify completing the process-worker work before adding a second persistent representation of memory text. This recommendation does not claim an index would be ineffective: the small serial profile crosses the earlier scoring-share trigger below. It makes the next decision depend on a measured end-to-end benefit and the atomicity/erasure requirements, rather than the isolated prototype's timing.
+
+**Historical decision, 2026-11-26.** Defer an index until the lean search and prune paths are measured on the same Python 3.9 workload. At 1,024 memories, the then-current server handled about 21–23 concurrent searches/s with four authenticated clients in both retention modes. The scratch prototype's roughly 9–12 ms measured lexical scoring on a prebuilt index. It excluded index construction, updates, decryption, graph retrieval, and socket traffic. [Python 3.9 scale workload](../experiments/results/private_retention_scale_py39.md) · [Socket measurements](../experiments/results/private_retention_socket.md)
+
+## Evidence available on December 6
+
+The following are historical measurements, not new runs of the current store. The inspected `store.py` SHA-256 is `dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6`. No benchmark or index implementation was run for this decision update.
+
+| Evidence | Store SHA-256 prefix | Implication and limit |
+| --- | --- | --- |
+| [Lean-search scale run](../experiments/results/private_retention_scale_speedups_py39.md) | `40258276` | At 4,096 memories, median serial p95 was 43.84 ms silent / 39.36 ms private, below the earlier 50 ms trigger. Mixed p95 was still 1.66–1.68 s. |
+| [Prune JSON scale run](../experiments/results/private_retention_scale_prune_json_py39.md) | `7f427634` | At 4,096 memories, serial p95 was 41.12 / 43.11 ms and mixed p95 1.25 / 1.23 s. This later fixture passed 12/12 pairs; it is not a controlled attribution of every change since the lean run. |
+| [Concurrent search profile](../experiments/results/private_retention_search_profile_py39.md) | `d8a515e7` | Four one-reader searches took 0.326 s wall, with 0.184 s cumulative lexical scoring (about 56%). In one eight-reader thread, `fetchall` accounted for 3.737 s profiler wall time versus 0.287 s lexical scoring. Profiler wall time includes scheduling waits and does not prove which part an index would remove. |
+| [Matched runtime comparison](../experiments/results/private_retention_scale_py314t_4096_note.md) | `d8a515e7` | Four pairs at 4,096 memories improved from about 11 to 48–53 mixed searches/s with free-threading. Both correctness gates passed; Python patch versions differ, so this is evidence for runtime concurrency work, not a pure GIL causal estimate. |
+| [Socket process prototype](../experiments/results/private_retention_socket_processes.md) | `d8a515e7` | One-to-two-process throughput rose from 18–20 to 59–61 searches/s at 1,024 memories, with exact output agreement. Only one fixed-order repetition per arm was run, and revocations were process-local. It is not a production worker acceptance result. |
+
+The serial profile warrants a bounded index prototype if performance remains insufficient after shared-revocation workers are measured. It does not establish the full fixed-workload scoring fraction: it sampled four searches per reader. The [MiniLM scale sample](../experiments/results/private_retention_scale_minilm_py39_note.md) also uses `d8a515e7` and only one pair per size; its hybrid latency includes query embedding and cannot be assigned wholly to lexical scoring.
+
+Before adopting an index, compare scan and candidate on the same store revision, Python/SQLite versions, fixtures and queries, with four paired repetitions and alternating execution order. Include serial, eight-reader and socket paths; measure writes, retractions, rebuilds, migration time, database/WAL growth and peak memory. Record a target end-to-end latency or throughput improvement before inspecting the candidate results. The prior 50 ms and scoring-share thresholds are reasons to investigate, not an adoption gate by themselves. No performance gain can override the equivalence and erasure gates below.
 
 ## What an index would have to preserve
 
@@ -18,6 +36,21 @@ Cleartext postings would put source vocabulary in backups of a keyed database, o
 
 The existing erasure checks do not all cover an index. The real-text retraction experiment (`experiments/longmemeval_retraction.py`) searches stored values for distinctive 6-token shingles, so it cannot find single-token postings left behind. The retraction canary experiment (`experiments/audience_retraction_canary.py`) plants unique single tokens and scans for them, so it is the check that would detect leftover postings. It already reads every table listed in `sqlite_master`, so new index tables (including FTS5 shadow tables) would be scanned without changes; a keyed store's separate key file is checked separately.
 
+The [December 3 physical scan](../experiments/results/physical_erasure.md), on current store hash `dd592ed7…`, found unkeyed plaintext in the WAL after retraction until a truncate checkpoint. Therefore the logical all-table canary gate does not establish physical erasure. Any index experiment must scan database pages, WAL and rollback-journal copies for distinctive single-token postings before retraction, after commit and after the checkpoint, and include a deliberately retained-postings fault. Report each stage separately. Existing backup copies are outside a live database transaction and cannot be retroactively erased by deleting an index row. Keeping keyed stores on the scan path is required for the first prototype.
+
+The transactional implementation requirements are:
+
+| Operation | Required index behavior |
+| --- | --- |
+| Add or rebuild | Insert length and term frequencies for the new memory ID in the same transaction as its text and provenance. Rebuild uses only surviving sources; it must not copy old postings. |
+| Source retraction | Remove postings and length for every affected derivation in the same transaction that clears the derived text/vectors. A failed transaction must leave both representations unchanged. |
+| Non-channel supersession key copy | Recompute the target's content-plus-key postings and length atomically with the `memory_key` update. |
+| Membership, source visibility, prune, restore or claim-resolution change | Select the exact eligible IDs within one snapshot before computing collection length and document frequency; never reuse global or per-reader totals across visibility changes. |
+| Migration or tokenizer/schema change | Backfill and publish the index version atomically. Interruptions must leave a scan-capable store; a missing or incompatible index must never silently rank using stale postings. |
+| Multiple writers/process workers | Keep postings in the memory database transaction, not a separate asynchronously updated file. Exercise rollback and concurrent-reader cases so readers see either the old complete state or the new complete state. |
+
+Use explicit postings and length tables for an initial unkeyed prototype, with invariant checks for dangling memory IDs, duplicate postings and lengths inconsistent with token counts. An optional scan fallback remains the reference. Audit text/key mutation sites again at implementation time; the source audit below is historical.
+
 SQLite's built-in FTS5 index only gained a `secure-delete` option, which removes forensic traces from the inverted index on delete, in SQLite 3.42.0 (released 2023-05-16). The recorded runtime (Python 3.9.6) uses SQLite 3.39.5, which lacks it; Python 3.14 here uses SQLite 3.53.4, which has it. An FTS5 index is therefore unsafe for erasure on the recorded runtime, and a custom postings table, or a minimum SQLite version of 3.42.0, would be required. [SQLite 3.42.0 release notes](https://www.sqlite.org/releaselog/3_42_0.html)
 
 ## Decision criteria
@@ -30,4 +63,4 @@ The decision stays with the researcher. A rule that could be adopted before any 
 
 Reconsider an index if lexical scoring remains a measured bottleneck after the lean changes. Compare search results and all score fields against the scan for different viewers, kinds, repeated and absent terms, retractions, rebuilds, competing claims, and hybrid ranking. Run the existing retention gate and retraction experiments, and inspect postings and document lengths explicitly after retraction. Measure write, rebuild, migration, and storage costs alongside end-to-end search on the same fixtures.
 
-Process workers pose a separate engineering decision. Revocations currently live in a `TokenAuthority` instance. Before serving tokens across workers, define revocation visibility for every process and after restart, and exercise that contract over the socket. Use the socket measurements to decide whether parallel ranking would justify that change.
+Process workers pose a separate engineering decision. In the recorded socket prototype, revocations lived in each `TokenAuthority` instance. Before serving tokens across workers, shared revocation must have a tested visibility and restart contract. Complete that work and its matched socket measurement, then revisit whether remaining serial or concurrent latency justifies the persistent index.

@@ -1,4 +1,5 @@
 import contextlib
+import copy
 import importlib.util
 import io
 import json
@@ -264,6 +265,38 @@ class NGramTests(unittest.TestCase):
             audience.make_embedder("unknown")
 
 
+class EmbeddingCacheTests(unittest.TestCase):
+    def test_cached_and_uncached_rankings_match_without_reembedding_identical_text(self):
+        from dynmemory import NGramHashEmbedder
+        from dynmemory.evaluation import CachedEmbedder
+        class CountingEmbedder:
+            def __init__(self):
+                self.base = NGramHashEmbedder()
+                self.name, self.min_similarity = self.base.name, self.base.min_similarity
+                self.texts = []
+            def __call__(self, texts):
+                self.texts.extend(texts)
+                return self.base(texts)
+        raw, base = CountingEmbedder(), CountingEmbedder()
+        self.assertEqual(rankings(raw), rankings(CachedEmbedder(base)))
+        self.assertLess(len(base.texts), len(raw.texts))
+        self.assertEqual(len(base.texts), len(set(base.texts)))
+
+    def test_determinism_builds_use_independent_caches(self):
+        original = audience.make_embedder
+        models = []
+        def make(name):
+            model = original(name)
+            if name == "ngram":
+                models.append(model)
+            return model
+        with mock.patch.object(audience, "make_embedder", side_effect=make):
+            self.assertTrue(audience.check_determinism(suite(), None, None, "ngram"))
+        self.assertEqual(len(models), 2)
+        self.assertIsNot(models[0], models[1])
+        self.assertTrue(models[0]._vectors and models[1]._vectors)
+
+
 class MainTests(unittest.TestCase):
     def test_main_writes_a_marked_smoke_report_and_refuses_results_dir(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -292,6 +325,53 @@ class CheckpointTests(unittest.TestCase):
             code = audience.main(["--topic", "01", "--topic", "02", "--output", str(output),
                                   *extra], loader=self.loader)
         return code, json.loads(output.with_suffix(".json").read_text())
+
+    def test_query_prefix_resume_skips_completed_searches_and_preserves_skipped_rows(self):
+        data = suite()
+        skipped = copy.deepcopy(data["queries"][0])
+        skipped.update(id="skip", required_groups=[])
+        data["queries"].insert(1, skipped)
+        for fault in (None, "leak"):
+            saved = []
+            def interrupt(state):
+                saved.append(copy.deepcopy(state))
+                if state["next_query"] == 2:
+                    raise RuntimeError("interrupted after skipped query")
+            with self.subTest(fault=fault), self.assertRaisesRegex(RuntimeError, "interrupted"):
+                audience.run_suite(data, fault=fault, embedder="ngram", save_progress=interrupt)
+            self.assertEqual(saved[-1]["skipped"], ["skip"])
+            with mock.patch.object(audience, "ranked", wraps=audience.ranked) as search:
+                resumed = audience.run_suite(data, fault=fault, embedder="ngram",
+                                             checkpoint_state=saved[-1])
+                self.assertEqual(search.call_count, 3)
+            self.assertEqual(resumed, audience.run_suite(data, fault=fault, embedder="ngram"))
+            complete = {"next_query": 3, "rows": resumed["rows"], "skipped": ["skip"]}
+            with mock.patch.object(audience, "build_store", side_effect=AssertionError("already complete")):
+                self.assertEqual(audience.run_suite(data, checkpoint_state=complete), resumed)
+            complete["rows"] = list(reversed(complete["rows"]))
+            with self.assertRaisesRegex(ValueError, "invalid query checkpoint"):
+                audience.run_suite(data, checkpoint_state=complete)
+
+    def test_partial_query_checkpoint_has_identity_validation(self):
+        original = audience.write_checkpoint
+        with tempfile.TemporaryDirectory() as directory:
+            def interrupt(path, name, identity, result):
+                original(path, name, identity, result)
+                if name == "queries_01":
+                    raise RuntimeError("interrupted")
+            with mock.patch.object(audience, "write_checkpoint", side_effect=interrupt), \
+                    self.assertRaisesRegex(RuntimeError, "interrupted"):
+                self.invoke(directory)
+            self.assertTrue((Path(directory) / "report.checkpoints" / "queries_01.json").exists())
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                self.invoke(directory, ["--seed", "7"])
+            changed = self.loader("01")
+            changed["queries"].reverse()
+            with mock.patch.object(self, "loader", return_value=changed), \
+                    self.assertRaisesRegex(ValueError, "does not match"):
+                self.invoke(directory)
+            with tempfile.TemporaryDirectory() as fresh:
+                self.assertEqual(self.invoke(directory), self.invoke(fresh))
 
     def test_interrupted_run_resumes_only_missing_topic_and_matches_fresh_run(self):
         original = audience.run_suite

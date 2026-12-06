@@ -172,19 +172,23 @@ def choose_asker(query: dict, members: dict, seed: int):
 
 
 def make_embedder(name):
-    """None (lexical search) or a fresh embedder for this name."""
+    """None or a fresh in-memory text cache; supplied instances retain their cache.
+
+    A topic shares its cache across full and visible stores. Each determinism
+    build starts a new cache so inconsistent model outputs remain detectable.
+    """
     if name is None:
         return None
     if not isinstance(name, str):
         return name
+    from dynmemory.evaluation import CachedEmbedder
     if name == "minilm":
         from dynmemory import SentenceTransformerEmbedder
-        from dynmemory.evaluation import CachedEmbedder
         return CachedEmbedder(SentenceTransformerEmbedder())
     if name != "ngram":
         raise ValueError("unknown embedder: {}".format(name))
     from dynmemory import NGramHashEmbedder  # the same package as MemoryStore
-    return NGramHashEmbedder()
+    return CachedEmbedder(NGramHashEmbedder())
 
 
 def build_store(suite: dict, channels=None, power_viewer: bool = False, embedder=None):
@@ -232,21 +236,41 @@ def same_ranking(left_keys, left_scores, right_keys, right_scores) -> bool:
 
 
 def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder=None,
-              progress=None) -> dict:
+              progress=None, checkpoint_state=None, save_progress=None) -> dict:
     members = memberships(suite)
     queries = [query for query in suite["queries"] if "cross_group" in query.get("tags", ())]
     if limit is not None:
         queries = queries[:limit]
+    state = (checkpoint_state if checkpoint_state is not None else
+             {"next_query": 0, "rows": [], "skipped": []})
+    start = state["next_query"]
+    rows, skipped = list(state["rows"]), list(state["skipped"])
+    if type(start) is not int or not 0 <= start <= len(queries):
+        raise ValueError("invalid query checkpoint prefix")
+    expected = [query["id"] for query in queries[:start]]
+    observed = [row["id"] for row in rows] + skipped
+    if (len(observed) != start or sorted(observed) != sorted(expected)
+            or [row["id"] for row in rows] != [key for key in expected if key not in skipped]
+            or skipped != [key for key in expected if key in skipped]):
+        raise ValueError("invalid query checkpoint prefix")
+    if start == len(queries):
+        return {"topic": suite["id"], "rows": rows, "skipped": skipped,
+                "askers": len({row["asker"] for row in rows})}
+    if progress and start:
+        progress("resuming after query {}/{}".format(start, len(queries)))
     model = make_embedder(embedder)
     if progress:
         progress("building full store")
     full, full_ids = build_store(suite, power_viewer=True, embedder=model)
-    visible_stores, rows, skipped = {}, [], []
+    visible_stores = {}
     try:
-        for number, query in enumerate(queries, 1):
+        for number, query in enumerate(queries[start:], start + 1):
             asker = choose_asker(query, members, seed)
             if asker is None:
                 skipped.append(query["id"])
+                if save_progress:
+                    save_progress({"next_query": number, "rows": list(rows),
+                                   "skipped": list(skipped)})
                 continue
             groups = frozenset(members[asker])
             if groups not in visible_stores:
@@ -275,6 +299,9 @@ def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder
                 "power": any(set(power_keys) & group for group in hidden_groups),
                 "all_required_visible": all(top & group for group in seen_groups),
             })
+            if save_progress:
+                save_progress({"next_query": number, "rows": list(rows),
+                               "skipped": list(skipped)})
     finally:
         full.close()
         for store, _ in visible_stores.values():
@@ -511,7 +538,7 @@ def main(argv=None, loader=None) -> int:
     suites = {topic: loader(topic) for topic in topics}
     progress("Preparing model provenance")
     model = model_provenance(arguments.embedder)
-    identity = {"schema": 1, "source_sha256": hashes, "python": platform.python_version(),
+    identity = {"schema": 2, "source_sha256": hashes, "python": platform.python_version(),
                 "dataset_revision": evermembench.REVISION, "topics": topics,
                 "input_sha256": {topic: fingerprint(suites[topic]) for topic in topics},
                 "seed": arguments.seed, "fault": arguments.fault, "smoke": arguments.smoke,
@@ -528,6 +555,7 @@ def main(argv=None, loader=None) -> int:
 
     # Validate all existing files before spending time on any missing topic.
     completed = {topic: read_checkpoint(directory, "topic_" + topic, identity) for topic in topics}
+    prefixes = {topic: read_checkpoint(directory, "queries_" + topic, identity) for topic in topics}
     determinism_record = read_checkpoint(directory, "determinism", identity)
     for topic in topics:
         if completed[topic] is not None:
@@ -536,7 +564,9 @@ def main(argv=None, loader=None) -> int:
         progress("Topic {}: starting".format(topic))
         completed[topic] = run_suite(
             suites[topic], seed=arguments.seed, fault=arguments.fault, limit=limit,
-            embedder=arguments.embedder,
+            embedder=arguments.embedder, checkpoint_state=prefixes[topic],
+            save_progress=lambda state, topic=topic: write_checkpoint(
+                directory, "queries_" + topic, identity, state),
             progress=lambda message, topic=topic: progress("Topic {}: {}".format(topic, message)))
         unchanged()
         write_checkpoint(directory, "topic_" + topic, identity, completed[topic])
@@ -563,6 +593,7 @@ def main(argv=None, loader=None) -> int:
         "summary": summary, "decision": decide(summary),
         "dataset_revision": evermembench.REVISION, "python": platform.python_version(),
         "source_sha256": hashes, "model_provenance": model,
+        "embedding_cache_scope": "in-memory per topic; fresh for each determinism build",
         "input_sha256": identity["input_sha256"],
         "questions": [{key: row[key] for key in ("id", "asker", "asker_groups", "noninterference",
                                                  "no_hidden", "power", "all_required_visible")}

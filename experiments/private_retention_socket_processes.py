@@ -1,7 +1,8 @@
-"""Compare one and two independent socket server processes on one WAL store.
+"""Compare one threaded server and two spawned workers with shared revocations.
 
-Benchmark prototype only. Token revocation is local to each process, so this
-configuration is not suitable for production authorization as it stands.
+All workers share one Unix listener and one WAL store. Revocation verification
+uses the same durable SQLite authority in every arm. This is a fixed-order
+single-repetition measurement, not a general performance guarantee.
 """
 
 import argparse
@@ -9,18 +10,21 @@ import hashlib
 import json
 import os
 import platform
+import select
+import signal
+import subprocess
 import sqlite3
 import sys
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack, closing
+from contextlib import contextmanager, closing
 from pathlib import Path
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from private_retention_scale import NOW, ROOT, MemoryStore, copy_database, scheduled_queries, seed_database  # noqa: E402
-from private_retention_socket import metrics, request, running_server  # noqa: E402
+from private_retention_socket import metrics, request  # noqa: E402
 from dynmemory.auth import TokenAuthority  # noqa: E402
 from dynmemory.server import ScopeSpoolClient  # noqa: E402
 
@@ -29,14 +33,37 @@ READERS = 8
 SEARCHES_PER_READER = 12
 
 
+@contextmanager
+def running_pool(database, socket_path, secret_file, processes, revocations):
+    command = [sys.executable, "-m", "dynmemory", "--db", str(database), "serve",
+               "--socket", str(socket_path), "--secret-file", str(secret_file),
+               "--workers", str(processes), "--revocations", str(revocations)]
+    with subprocess.Popen(command, cwd=ROOT / "src", stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True) as process:
+        try:
+            ready, _, _ = select.select([process.stdout], [], [], 30)
+            if not ready or not process.stdout.readline().startswith("Serving "):
+                raise RuntimeError("server did not start")
+            yield
+        finally:
+            if process.poll() is None:
+                process.send_signal(signal.SIGINT)
+            try:
+                process.communicate(timeout=15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate()
+                raise RuntimeError("server did not stop")
+
+
 def arm(root, template, secret_file, authority, processes, private):
     path = root / "store.db"
     copy_database(template, path)
     with closing(sqlite3.connect(path)) as connection:
         if connection.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
             raise RuntimeError("WAL mode unavailable")
-    sockets = [root / f"w{i}.sock" for i in range(processes)]
-    clients = [ScopeSpoolClient(sockets[i % processes], authority.issue(f"reader{i}"),
+    socket_path = root / "pool.sock"
+    clients = [ScopeSpoolClient(socket_path, authority.issue(f"reader{i}"),
                                 timeout=30) for i in range(READERS)]
 
     def read(index):
@@ -44,9 +71,8 @@ def arm(root, template, secret_file, authority, processes, private):
         return [request(clients[index].search, query, limit=5, **options)
                 for query in scheduled_queries(0, SEARCHES_PER_READER, index)]
 
-    with ExitStack() as servers:
-        for socket in sockets:
-            servers.enter_context(running_server(path, socket, secret_file))
+    with running_pool(path, socket_path, secret_file, processes, authority.revocation_path):
+        clients[0].search("warmup", limit=1)
         start = perf_counter()
         with ThreadPoolExecutor(READERS) as pool:
             per_reader = list(pool.map(read, range(READERS)))
@@ -54,6 +80,14 @@ def arm(root, template, secret_file, authority, processes, private):
         with MemoryStore(path) as administrator:
             archived_ids = {item.memory.id for item in administrator.prune(as_of=NOW, dry_run=False)}
         retained = [request(client.list_retained_memories, limit=1000) for client in clients]
+        revoked = authority.issue("reader0")
+        probe = ScopeSpoolClient(socket_path, revoked, timeout=30)
+        before = request(probe.search, "topic", limit=1)
+        authority.revoke(revoked)
+        denied = [request(probe.search, "topic", limit=1) for _ in range(READERS * 2)]
+        revocation_ok = before.error is None and all(
+            item.error == "RemoteError: authentication failed" for item in denied)
+        survivor_ok = request(clients[0].search, "topic", limit=1).error is None
     searches = [item for reader in per_reader for item in reader]
     outcomes = [[sample.result for sample in reader] for reader in per_reader]
     observed = [sample.result for sample in retained]
@@ -74,6 +108,7 @@ def arm(root, template, secret_file, authority, processes, private):
         "successful_searches_per_second": sum(s.error is None for s in searches) / elapsed,
         "archived": len(archived_ids),
         "retained_ok": retained_ok,
+        "revocation_ok": revocation_ok, "survivor_ok": survivor_ok,
         "per_reader_search_results": outcomes,
     }
 
@@ -87,7 +122,7 @@ def run(smoke):
         secret_file = root / "secret"
         with os.fdopen(os.open(secret_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
             handle.write(secret.hex())
-        authority = TokenAuthority(secret)
+        authority = TokenAuthority(secret, revocation_path=root / "revocations.db")
         arms = []
         for private in (False, True):
             for processes in (1, 2):
@@ -117,7 +152,7 @@ def main():
         raise RuntimeError("source changed during the benchmark")
     complete = all(a["search"]["attempts"] == a["search"]["successes"]
                    and a["personal_list"]["attempts"] == a["personal_list"]["successes"]
-                   and a["retained_ok"] for a in arms)
+                   and a["retained_ok"] and a["revocation_ok"] and a["survivor_ok"] for a in arms)
     for item in arms:
         del item["per_reader_search_results"]
     report = {"smoke": args.smoke, "memories": 256 if args.smoke else MEMORIES,
@@ -125,7 +160,7 @@ def main():
               "python": platform.python_version(), "sqlite": sqlite3.sqlite_version,
               "source_sha256": hashes, "exact_search_outputs": exact,
               "completed_without_errors": complete, "arms": arms,
-              "limitation": "Token revocations are process-local; worker processes do not share them."}
+              "limitation": "Fixed-order single repetition. Revocation applies at request admission; already admitted work may finish."}
     output = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(output)

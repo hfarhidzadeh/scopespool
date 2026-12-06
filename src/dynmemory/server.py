@@ -27,10 +27,14 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import multiprocessing
 import os
+import signal
 import socket
 import socketserver
 import stat
+import time
+import threading
 from enum import Enum
 from pathlib import Path
 from typing import Optional, Union
@@ -203,20 +207,106 @@ class ScopeSpoolServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServe
             raise FileExistsError("socket path already exists: {}".format(path))
         self.store = store
         self.authority = authority
+        self.socket_path = None
         previous = os.umask(0o177)
         try:
             super().__init__(path, _Handler)
         finally:
             os.umask(previous)
-        os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
         self.socket_path = path
+        try:
+            os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
+        except BaseException:
+            self.server_close()
+            raise
 
     def server_close(self) -> None:
         super().server_close()
+        if self.socket_path is not None:
+            try:
+                os.unlink(self.socket_path)
+            except FileNotFoundError:
+                pass
+
+    def server_bind(self):
+        super().server_bind()
+        self.socket_path = self.server_address
+
+
+def _process_worker(listener, database, options, secret, revocations, idle_timeout):
+    # Spawn creates fresh SQLite connections and thread state in every worker.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    with MemoryStore(database, **options) as store:
+        authority = TokenAuthority(secret, revocation_path=revocations)
+        server = ScopeSpoolServer.__new__(ScopeSpoolServer)
+        server.store, server.authority = store, authority
+        server.socket_path = None  # only the supervisor owns the socket pathname
+        server.idle_timeout = idle_timeout
+        socketserver.UnixStreamServer.__init__(server, listener.getsockname(), _Handler,
+                                               bind_and_activate=False)
+        server.socket.close()
+        server.socket = listener
         try:
-            os.unlink(self.socket_path)
-        except FileNotFoundError:
-            pass
+            server.serve_forever()
+        finally:
+            server.server_close()
+
+
+class ProcessScopeSpoolServer(ScopeSpoolServer):
+    """Fixed spawned workers sharing one listener and durable revocations.
+
+    Workers each serve threaded connections. A failed worker stops the pool;
+    callers can restart the supervisor. Shutdown closes outstanding requests.
+    """
+
+    def __init__(self, socket_path, store, authority, *, workers=2, idle_timeout=None):
+        if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+            raise ValueError("workers must be a positive integer")
+        if authority.revocation_path is None:
+            raise ValueError("process workers require a shared revocation database")
+        if authority._clock is not time.time:
+            raise ValueError("process workers require the system token clock")
+        if store._use_uri or store.embedder is not None or store.claim_equivalence is not None:
+            raise ValueError("process workers require a file-backed lexical store")
+        self.workers = workers
+        self.processes = []
+        self._stopping = False
+        self._options = dict(link_carryover=store.link_carryover,
+                             require_viewers=store.require_viewers,
+                             require_writer=store.require_writer,
+                             secure_delete=store.secure_delete, key_path=store.key_path)
+        super().__init__(socket_path, store, authority, idle_timeout=idle_timeout)
+
+    def serve_forever(self, poll_interval=0.1):
+        context = multiprocessing.get_context("spawn")
+        previous = None
+        if threading.current_thread() is threading.main_thread():
+            previous = signal.signal(signal.SIGTERM, lambda *_: self.shutdown())
+        try:
+            for _ in range(self.workers):
+                worker = context.Process(target=_process_worker, args=(
+                    self.socket, self.store.db_path, self._options,
+                    self.authority._secret, self.authority.revocation_path, self.idle_timeout))
+                worker.start()
+                self.processes.append(worker)
+            while not self._stopping:
+                if any(not worker.is_alive() for worker in self.processes):
+                    raise RuntimeError("a server worker exited")
+                time.sleep(poll_interval)
+        finally:
+            if previous is not None:
+                signal.signal(signal.SIGTERM, previous)
+            for worker in self.processes:
+                if worker.is_alive():
+                    worker.terminate()
+            for worker in self.processes:
+                worker.join(timeout=5)
+                if worker.is_alive():
+                    worker.kill()
+                    worker.join()
+
+    def shutdown(self):
+        self._stopping = True
 
 
 class RemoteError(ValueError):
