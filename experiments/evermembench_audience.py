@@ -84,6 +84,12 @@ variant is inconclusive, not passed. Reports record the embedder. Limit of the
 variant: the n-gram embedder is a spelling baseline, not a semantic model, so
 this tests the vector path's isolation, not a semantic embedder's.
 
+MiniLM variant, added 2026-11-28 before its recorded run. ``--embedder minilm``
+uses the cached all-MiniLM-L6-v2 model with the same five topics, staged
+askers, search limit, four rules, score tolerance and leak fault. Embeddings
+are cached within each topic so identical texts in the FULL and VISIBLE
+stores use exactly the same vector. The model runs offline.
+
 Run from the repository root, with the pinned dataset checkout:
 
     python3 -I experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic
@@ -93,6 +99,9 @@ Run from the repository root, with the pinned dataset checkout:
         --smoke --output /tmp/evermembench_audience_smoke
     python3 -I experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic \\
         --embedder ngram --output /tmp/evermembench_audience_ngram
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 -I \\
+        experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic \\
+        --embedder minilm --output /tmp/evermembench_audience_minilm
 """
 
 from __future__ import annotations
@@ -100,6 +109,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import tempfile
+from importlib.metadata import version
 import platform
 import random
 import sys
@@ -126,11 +138,14 @@ CHECKS = ("determinism", "power", "noninterference", "no_hidden")
 RESULTS = ROOT / "experiments" / "results"
 EMBEDDERS = {
     "ngram": "NGramHashEmbedder, character 3-grams, 512 dimensions, min_similarity 0.25",
+    "minilm": "SentenceTransformerEmbedder, all-MiniLM-L6-v2, min_similarity 0.3",
 }
 SOURCES = {
     "script": Path(__file__).resolve(),
     "store": ROOT / "src" / "dynmemory" / "store.py",
     "loader": ROOT / "src" / "dynmemory" / "evermembench.py",
+    "embeddings": ROOT / "src" / "dynmemory" / "embeddings.py",
+    "evaluation": ROOT / "src" / "dynmemory" / "evaluation.py",
 }
 
 
@@ -157,13 +172,23 @@ def choose_asker(query: dict, members: dict, seed: int):
 
 
 def make_embedder(name):
-    """None (lexical search) or a fresh embedder for this name."""
+    """None or a fresh in-memory text cache; supplied instances retain their cache.
+
+    A topic shares its cache across full and visible stores. Each determinism
+    build starts a new cache so inconsistent model outputs remain detectable.
+    """
     if name is None:
         return None
+    if not isinstance(name, str):
+        return name
+    from dynmemory.evaluation import CachedEmbedder
+    if name == "minilm":
+        from dynmemory import SentenceTransformerEmbedder
+        return CachedEmbedder(SentenceTransformerEmbedder())
     if name != "ngram":
         raise ValueError("unknown embedder: {}".format(name))
     from dynmemory import NGramHashEmbedder  # the same package as MemoryStore
-    return NGramHashEmbedder()
+    return CachedEmbedder(NGramHashEmbedder())
 
 
 def build_store(suite: dict, channels=None, power_viewer: bool = False, embedder=None):
@@ -210,22 +235,49 @@ def same_ranking(left_keys, left_scores, right_keys, right_scores) -> bool:
         abs(a - b) <= TOLERANCE for a, b in zip(left_scores, right_scores))
 
 
-def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder=None) -> dict:
+def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder=None,
+              progress=None, checkpoint_state=None, save_progress=None) -> dict:
     members = memberships(suite)
     queries = [query for query in suite["queries"] if "cross_group" in query.get("tags", ())]
     if limit is not None:
         queries = queries[:limit]
-    full, full_ids = build_store(suite, power_viewer=True, embedder=embedder)
-    visible_stores, rows, skipped = {}, [], []
+    state = (checkpoint_state if checkpoint_state is not None else
+             {"next_query": 0, "rows": [], "skipped": []})
+    start = state["next_query"]
+    rows, skipped = list(state["rows"]), list(state["skipped"])
+    if type(start) is not int or not 0 <= start <= len(queries):
+        raise ValueError("invalid query checkpoint prefix")
+    expected = [query["id"] for query in queries[:start]]
+    observed = [row["id"] for row in rows] + skipped
+    if (len(observed) != start or sorted(observed) != sorted(expected)
+            or [row["id"] for row in rows] != [key for key in expected if key not in skipped]
+            or skipped != [key for key in expected if key in skipped]):
+        raise ValueError("invalid query checkpoint prefix")
+    if start == len(queries):
+        return {"topic": suite["id"], "rows": rows, "skipped": skipped,
+                "askers": len({row["asker"] for row in rows})}
+    if progress and start:
+        progress("resuming after query {}/{}".format(start, len(queries)))
+    model = make_embedder(embedder)
+    if progress:
+        progress("building full store")
+    full, full_ids = build_store(suite, power_viewer=True, embedder=model)
+    visible_stores = {}
     try:
-        for query in queries:
+        for number, query in enumerate(queries[start:], start + 1):
             asker = choose_asker(query, members, seed)
             if asker is None:
                 skipped.append(query["id"])
+                if save_progress:
+                    save_progress({"next_query": number, "rows": list(rows),
+                                   "skipped": list(skipped)})
                 continue
             groups = frozenset(members[asker])
             if groups not in visible_stores:
-                visible_stores[groups] = build_store(suite, channels=groups, embedder=embedder)
+                if progress:
+                    progress("building visible store {} at query {}/{}".format(
+                        len(visible_stores) + 1, number, len(queries)))
+                visible_stores[groups] = build_store(suite, channels=groups, embedder=model)
             visible, visible_ids = visible_stores[groups]
             full_keys, full_scores = ranked(
                 full, full_ids, query["query"], None if fault == "leak" else [asker])
@@ -236,6 +288,8 @@ def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder
             seen_groups = [set(group) for group in query["required_groups"]
                            if channel_of(group[0]) in groups]
             top = set(full_keys)
+            if progress and (number % 25 == 0 or number == len(queries)):
+                progress("query {}/{}".format(number, len(queries)))
             rows.append({
                 "id": query["id"], "asker": asker, "asker_groups": sorted(groups),
                 "full": full_keys, "visible": visible_keys,
@@ -245,6 +299,9 @@ def run_suite(suite: dict, *, seed: int = SEED, fault=None, limit=None, embedder
                 "power": any(set(power_keys) & group for group in hidden_groups),
                 "all_required_visible": all(top & group for group in seen_groups),
             })
+            if save_progress:
+                save_progress({"next_query": number, "rows": list(rows),
+                               "skipped": list(skipped)})
     finally:
         full.close()
         for store, _ in visible_stores.values():
@@ -306,10 +363,14 @@ def validate_fault(summary: dict) -> dict:
             and rule4 >= FAULT_SHARE * total}
 
 
-def check_determinism(suite: dict, limit, fault, embedder=None) -> bool:
+def check_determinism(suite: dict, limit, fault, embedder=None, progress=None) -> bool:
     count = DETERMINISM_QUESTIONS if limit is None else min(limit, DETERMINISM_QUESTIONS)
-    first = run_suite(suite, fault=fault, limit=count, embedder=embedder)
-    second = run_suite(suite, fault=fault, limit=count, embedder=embedder)
+    if progress:
+        progress("build 1 of 2")
+    first = run_suite(suite, fault=fault, limit=count, embedder=embedder, progress=progress)
+    if progress:
+        progress("build 2 of 2")
+    second = run_suite(suite, fault=fault, limit=count, embedder=embedder, progress=progress)
     return first == second
 
 
@@ -384,6 +445,72 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def fingerprint(value) -> str:
+    # Dictionary insertion order matters for memory timestamps and tie breaking.
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def model_provenance(name) -> dict | None:
+    if name is None:
+        return None
+    probe = make_embedder(name)
+    info = {"name": probe.name, "min_similarity": probe.min_similarity}
+    if name == "minilm":
+        # Force lazy loading, then identify the actual weights and tokenizer,
+        # rather than relying only on a mutable model repository name.
+        probe([""])
+        model = probe._base._model
+        digest = hashlib.sha256()
+        for key, tensor in sorted(model.state_dict().items()):
+            array = tensor.detach().cpu().contiguous().numpy()
+            digest.update(key.encode() + str(array.dtype).encode() + str(array.shape).encode())
+            digest.update(array.tobytes())
+        info["weights_sha256"] = digest.hexdigest()
+        info["tokenizer_sha256"] = hashlib.sha256(
+            model.tokenizer.backend_tokenizer.to_str().encode()).hexdigest()
+        info["config_sha256"] = fingerprint(model[0].auto_model.config.to_dict())
+        info["packages"] = {package: version(package) for package in
+                            ("sentence-transformers", "transformers", "torch", "numpy")}
+        info["device"] = str(model.device)
+        info["max_seq_length"] = model.max_seq_length
+    return info
+
+
+def read_checkpoint(directory: Path, name: str, identity: dict):
+    path = directory / (name + ".json")
+    if not path.exists():
+        return None
+    saved = json.loads(path.read_text())
+    if saved.get("identity") != identity or saved.get("name") != name:
+        raise ValueError("checkpoint does not match this run: {}".format(path))
+    payload = saved["result"]
+    if saved.get("result_sha256") != fingerprint(payload):
+        raise ValueError("checkpoint result digest mismatch: {}".format(path))
+    return payload
+
+
+def write_checkpoint(directory: Path, name: str, identity: dict, result) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    saved = {"identity": identity, "name": name, "result": result,
+             "result_sha256": fingerprint(result)}
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(saved, stream, ensure_ascii=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, directory / (name + ".json"))
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
+
+
+def progress(message):
+    print(message, file=sys.stderr, flush=True)
+
+
 def main(argv=None, loader=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data", type=Path)
@@ -395,6 +522,8 @@ def main(argv=None, loader=None) -> int:
     parser.add_argument("--embedder", choices=sorted(EMBEDDERS),
                         help="hybrid search with this embedder (default: lexical search only)")
     parser.add_argument("--output", type=Path, default=RESULTS / "evermembench_audience")
+    parser.add_argument("--checkpoint-dir", type=Path,
+                        help="durable topic results; matching runs resume automatically")
     arguments = parser.parse_args(argv)
     output = arguments.output.resolve()
     if arguments.smoke and (output == RESULTS.resolve() or RESULTS.resolve() in output.parents):
@@ -407,12 +536,54 @@ def main(argv=None, loader=None) -> int:
     limit = SMOKE_QUESTIONS if arguments.smoke else None
     hashes = {name: sha256(path) for name, path in SOURCES.items()}
     suites = {topic: loader(topic) for topic in topics}
-    results = [run_suite(suites[topic], seed=arguments.seed, fault=arguments.fault, limit=limit,
-                         embedder=arguments.embedder)
-               for topic in topics]
-    determinism = check_determinism(suites[topics[0]], limit, arguments.fault, arguments.embedder)
-    if {name: sha256(path) for name, path in SOURCES.items()} != hashes:
-        raise RuntimeError("a source file changed during the run")
+    progress("Preparing model provenance")
+    model = model_provenance(arguments.embedder)
+    identity = {"schema": 2, "source_sha256": hashes, "python": platform.python_version(),
+                "dataset_revision": evermembench.REVISION, "topics": topics,
+                "input_sha256": {topic: fingerprint(suites[topic]) for topic in topics},
+                "seed": arguments.seed, "fault": arguments.fault, "smoke": arguments.smoke,
+                "embedder": arguments.embedder, "model": model}
+    directory = arguments.checkpoint_dir or (
+        ROOT / "data" / "evermembench_audience_checkpoints" / output.stem
+        if RESULTS.resolve() in output.parents else output.parent / (output.stem + ".checkpoints"))
+
+    def unchanged():
+        if {name: sha256(path) for name, path in SOURCES.items()} != hashes:
+            raise RuntimeError("a source file changed during the run")
+        if model_provenance(arguments.embedder) != model:
+            raise RuntimeError("model changed during the run")
+
+    # Validate all existing files before spending time on any missing topic.
+    completed = {topic: read_checkpoint(directory, "topic_" + topic, identity) for topic in topics}
+    prefixes = {topic: read_checkpoint(directory, "queries_" + topic, identity) for topic in topics}
+    determinism_record = read_checkpoint(directory, "determinism", identity)
+    for topic in topics:
+        if completed[topic] is not None:
+            progress("Topic {}: resumed checkpoint".format(topic))
+            continue
+        progress("Topic {}: starting".format(topic))
+        completed[topic] = run_suite(
+            suites[topic], seed=arguments.seed, fault=arguments.fault, limit=limit,
+            embedder=arguments.embedder, checkpoint_state=prefixes[topic],
+            save_progress=lambda state, topic=topic: write_checkpoint(
+                directory, "queries_" + topic, identity, state),
+            progress=lambda message, topic=topic: progress("Topic {}: {}".format(topic, message)))
+        unchanged()
+        write_checkpoint(directory, "topic_" + topic, identity, completed[topic])
+        progress("Topic {}: checkpoint saved".format(topic))
+    results = [completed[topic] for topic in topics]
+    if determinism_record is None:
+        progress("Determinism: starting two fresh builds")
+        determinism_record = {"passed": check_determinism(
+            suites[topics[0]], limit, arguments.fault, arguments.embedder,
+            progress=lambda message: progress("Determinism: " + message))}
+        unchanged()
+        write_checkpoint(directory, "determinism", identity, determinism_record)
+        progress("Determinism: checkpoint saved")
+    else:
+        progress("Determinism: resumed checkpoint")
+    determinism = determinism_record["passed"]
+    unchanged()
     summary = summarise(results, determinism)
     report = {
         "topics": topics, "seed": arguments.seed, "fault": arguments.fault,
@@ -421,7 +592,9 @@ def main(argv=None, loader=None) -> int:
                            if arguments.embedder else None),
         "summary": summary, "decision": decide(summary),
         "dataset_revision": evermembench.REVISION, "python": platform.python_version(),
-        "source_sha256": hashes,
+        "source_sha256": hashes, "model_provenance": model,
+        "embedding_cache_scope": "in-memory per topic; fresh for each determinism build",
+        "input_sha256": identity["input_sha256"],
         "questions": [{key: row[key] for key in ("id", "asker", "asker_groups", "noninterference",
                                                  "no_hidden", "power", "all_required_visible")}
                       for topic in results for row in topic["rows"]],

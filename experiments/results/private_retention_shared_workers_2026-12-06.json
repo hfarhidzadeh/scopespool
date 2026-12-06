@@ -1,0 +1,150 @@
+{
+  "smoke": false,
+  "memories": 1024,
+  "readers": 8,
+  "searches_per_reader": 12,
+  "python": "3.9.6",
+  "sqlite": "3.39.5",
+  "source_sha256": {
+    "src/dynmemory/store.py": "dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6",
+    "src/dynmemory/server.py": "7b62215eabff9fc2a3ea5da6f273808ec9d3cf39546de8d0dafd6fcabe07cc74",
+    "src/dynmemory/auth.py": "0ebae134bfa15a25b32865aa7f7b560e04d9365c5902883511d8fd3d9007f2fd",
+    "src/dynmemory/cli.py": "b9bcfd11666484f3a52c2c5b5c7d9582a52e27d627daa7e94df22016f42bacb9",
+    "experiments/private_retention_scale.py": "ca1dbf2705220be702bec66e4f23e77e0cbe05b139ed1b467014aa9a1a833c62",
+    "experiments/private_retention_socket.py": "c596c7250cce86925f5f2c22e691a8c6aa0e25d5f9f774089033b545187b7a49",
+    "experiments/private_retention_socket_processes.py": "6f432f41ea8ae91a0b8935d4ea2d7f86bba2b077903c51b922c2d677757ab4ed"
+  },
+  "exact_search_outputs": true,
+  "completed_without_errors": true,
+  "arms": [
+    {
+      "processes": 1,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 281.5640985000001,
+          "p95_ms": 754.0817300000002
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.565945999999819,
+          "p95_ms": 5.839276999999754
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.7937393860000004,
+      "successful_searches_per_second": 25.304848391607464,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true
+    },
+    {
+      "processes": 2,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 30.89841100000079,
+          "p95_ms": 420.40705800000035
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.7341179999993415,
+          "p95_ms": 2.9633310000001245
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.3259387100000009,
+      "successful_searches_per_second": 72.40153656876036,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true
+    },
+    {
+      "processes": 1,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 173.02666950000045,
+          "p95_ms": 614.2384520000004
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 10.53491399999995,
+          "p95_ms": 10.988635000000357
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.033064685000001,
+      "successful_searches_per_second": 31.65115484505401,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true
+    },
+    {
+      "processes": 2,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 48.42064300000004,
+          "p95_ms": 241.06186200000047
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 10.975522999999043,
+          "p95_ms": 15.601367000000366
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.2829329399999985,
+      "successful_searches_per_second": 74.82854092124263,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true
+    }
+  ],
+  "limitation": "Fixed-order single repetition. Revocation applies at request admission; already admitted work may finish."
+}

@@ -154,6 +154,15 @@ runs, against 9.1 in its recorded run. Provisional flags were missed in 4, 4
 and 5 of 12 pairs, on both sides of a ratio of 1. The machine's load average
 was about 5 to 12 with an editor and a browser open.
 
+Keyed claim replay now fetches its content pads in batches. Full prune detail
+reads split large candidate sets into bounded JSON chunks and retry with
+smaller chunks if SQLite rejects a value for length. The lowered-limit
+regression in `tests/test_prune_large_keyed.py` exercises this path with
+24 candidate texts and compares the applied prune with the row-reader
+reference. The keyed-claim test checks missing pads, damaged pads and audience
+visibility. These changes address the size ceiling for candidate detail
+reports while preserving the existing prune order and transaction.
+
 The [authenticated socket benchmark](../experiments/results/private_retention_socket.md)
 runs the scale benchmark's three sizes through a separate CLI server process
 with signed tokens, with two prune previews alongside the concurrent calls.

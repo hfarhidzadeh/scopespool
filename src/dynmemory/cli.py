@@ -291,6 +291,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     serve.add_argument("--socket", required=True)
     serve.add_argument("--secret-file", required=True)
+    serve.add_argument("--workers", type=int, default=1,
+                       help="spawn this many server processes (default: one threaded process)")
+    serve.add_argument("--revocations", help="shared token revocation SQLite file")
+    revoke = commands.add_parser("revoke-token", help="revoke a token in a shared revocation database")
+    revoke.add_argument("token")
+    revoke.add_argument("--secret-file", required=True)
+    revoke.add_argument("--revocations", required=True)
 
     evaluate = commands.add_parser(
         "eval", help="score retrieval and pruning against a labelled set"
@@ -361,6 +368,12 @@ def _run(args: argparse.Namespace) -> int:
         from .auth import TokenAuthority
 
         print(TokenAuthority(_read_secret(args.secret_file)).issue(args.member, ttl_seconds=args.ttl))
+        return 0
+
+    if args.command == "revoke-token":
+        from .auth import TokenAuthority
+
+        TokenAuthority(_read_secret(args.secret_file), revocation_path=args.revocations).revoke(args.token)
         return 0
 
     with MemoryStore(
@@ -547,9 +560,13 @@ def _run_store_command(args: argparse.Namespace, store: MemoryStore) -> int:
         _print_json(store.rebuild_stale(ExtractiveConsolidator(), limit=args.limit))
     elif args.command == "serve":
         from .auth import TokenAuthority
-        from .server import ScopeSpoolServer
+        from .server import ScopeSpoolServer, ProcessScopeSpoolServer
 
-        server = ScopeSpoolServer(args.socket, store, TokenAuthority(_read_secret(args.secret_file)))
+        if args.workers < 1:
+            raise ValueError("workers must be positive")
+        authority = TokenAuthority(_read_secret(args.secret_file), revocation_path=args.revocations)
+        server = (ScopeSpoolServer(args.socket, store, authority) if args.workers == 1 else
+                  ProcessScopeSpoolServer(args.socket, store, authority, workers=args.workers))
         try:
             # Inside the try: a Ctrl-C right after the announcement still closes the socket.
             print("Serving {} on {} (Ctrl-C to stop)".format(args.db, args.socket), flush=True)

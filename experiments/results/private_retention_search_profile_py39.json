@@ -1,0 +1,778 @@
+{
+  "python": "3.9.6",
+  "sqlite": "3.39.5",
+  "gil_enabled": null,
+  "store_sha256": "d8a515e76d01d326c6a2bea3470dc8b25a0ce9876009ae2d298dccad38f20fa7",
+  "measurements": [
+    {
+      "readers": 1,
+      "searches_per_reader": 4,
+      "elapsed_seconds": 0.326308774000001,
+      "threads": [
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 0.32583327200000056,
+          "thread_cpu_seconds": 0.27540452,
+          "top_self_time": [
+            [
+              "_lexical_scores",
+              4,
+              0.070919181,
+              0.18414011800000002
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.047462073,
+              0.047462073
+            ],
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              0.037802050000000004,
+              0.037802050000000004
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.024467013000000003,
+              0.040083247
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.022346399000000003,
+              0.09053628300000001
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137192,
+              0.019962069000000002,
+              0.019962069000000002
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.018747829,
+              0.018747829
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.018417509000000002,
+              0.018417509000000002
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.017314528000000003,
+              0.017314528000000003
+            ],
+            [
+              "<listcomp>",
+              4,
+              0.010763131,
+              0.015700733
+            ],
+            [
+              "<lambda>",
+              15120,
+              0.005425039,
+              0.010218555
+            ],
+            [
+              "<built-in method __new__ of type object at 0x10665fa18>",
+              15120,
+              0.004793516,
+              0.004793516
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "readers": 8,
+      "searches_per_reader": 4,
+      "elapsed_seconds": 4.986671058000002,
+      "threads": [
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.370630746,
+          "thread_cpu_seconds": 0.896006097,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              3.7372656550000003,
+              3.7372656550000003
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.227630247,
+              0.227630247
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.166576462,
+              0.287307699
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.050244486000000005,
+              0.098134492
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.036326722000000006,
+              0.036326722000000006
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.026922790000000002,
+              0.026922790000000002
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.021456396000000003,
+              0.034630207
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137192,
+              0.019737483,
+              0.019737483
+            ],
+            [
+              "search",
+              4,
+              0.015783218,
+              4.365004425
+            ],
+            [
+              "<method 'close' of 'sqlite3.Connection' objects>",
+              4,
+              0.009826671,
+              0.009826671
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.009380316000000001,
+              0.009380316000000001
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.008022768000000001,
+              0.008022768000000001
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.979750769999995,
+          "thread_cpu_seconds": 1.0077436419999999,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              4.4368614950000005,
+              4.4368614950000005
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.161557888,
+              0.161557888
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.09903328800000001,
+              0.21891625
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.0498573,
+              0.0498573
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.045745101,
+              0.045745101
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.041616096000000005,
+              0.09833517800000001
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.038569421,
+              0.070223091
+            ],
+            [
+              "<lambda>",
+              15120,
+              0.022981008,
+              0.027250495000000003
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137194,
+              0.019143719,
+              0.019143719
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.008632776,
+              0.008632776
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.008589626000000001,
+              0.008589626000000001
+            ],
+            [
+              "<listcomp>",
+              4,
+              0.006979751,
+              0.011178365000000001
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.685562623000003,
+          "thread_cpu_seconds": 0.972802522,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              3.8785554110000002,
+              3.8785554110000002
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.28246032400000004,
+              0.28246032400000004
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.15132462800000002,
+              0.15132462800000002
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.110180448,
+              0.110180448
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.076824741,
+              0.30032173900000003
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.037668842,
+              0.059212731000000005
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.031842471000000004,
+              0.19831246300000002
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137194,
+              0.020702219,
+              0.020702219
+            ],
+            [
+              "<method 'close' of 'sqlite3.Connection' objects>",
+              4,
+              0.015864269,
+              0.015864269
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.013537022000000001,
+              0.013537022000000001
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.011833222000000001,
+              0.011833222000000001
+            ],
+            [
+              "<lambda>",
+              15120,
+              0.009366862,
+              0.015013498
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 3.2152480089999997,
+          "thread_cpu_seconds": 0.729432817,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              2.736737417,
+              2.736737417
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.131798506,
+              0.131798506
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.1161901,
+              0.214751549
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.041465232000000005,
+              0.041465232000000005
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.040537351,
+              0.040537351
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.025448688,
+              0.041464511
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.025417396000000002,
+              0.07750633700000001
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137192,
+              0.018680688,
+              0.018680688
+            ],
+            [
+              "<method 'close' of 'sqlite3.Connection' objects>",
+              4,
+              0.012712371,
+              0.012712371
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.009293939000000001,
+              0.009293939000000001
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.009037621000000001,
+              0.009037621000000001
+            ],
+            [
+              "<lambda>",
+              15120,
+              0.007183633,
+              0.011257381
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.849358153999997,
+          "thread_cpu_seconds": 1.0078071560000001,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              4.3644354970000006,
+              4.3644354970000006
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.113179017,
+              0.237504556
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.080387477,
+              0.080387477
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.057035654000000005,
+              0.057035654000000005
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.056648673000000004,
+              0.056648673000000004
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.045062301000000006,
+              0.061829984000000004
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.034691082000000005,
+              0.103383371
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137194,
+              0.018335884,
+              0.018335884
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.009556121,
+              0.009556121
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.009151404,
+              0.009151404
+            ],
+            [
+              "<lambda>",
+              15120,
+              0.008314491,
+              0.012422907
+            ],
+            [
+              "<listcomp>",
+              4,
+              0.008251665,
+              0.013032113000000001
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.77500105,
+          "thread_cpu_seconds": 0.9710976809999999,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              4.2817377290000005,
+              4.2817377290000005
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.115657648,
+              0.115657648
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.080299693,
+              0.080299693
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.077149983,
+              0.179301126
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.039011522,
+              0.039011522
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.031551754,
+              0.049549554
+            ],
+            [
+              "<listcomp>",
+              4,
+              0.029062503000000003,
+              0.036679811
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.023537308,
+              0.075903723
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137192,
+              0.021638817,
+              0.021638817
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.013656310000000001,
+              0.013656310000000001
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.009901018000000001,
+              0.009901018000000001
+            ],
+            [
+              "<lambda>",
+              15120,
+              0.007421007,
+              0.011981401000000001
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.551737115000002,
+          "thread_cpu_seconds": 0.935297274,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              4.080056227,
+              4.080056227
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.16469608800000002,
+              0.16469608800000002
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.082647992,
+              0.19843223200000001
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.044380358,
+              0.08992536400000001
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.035227451,
+              0.035227451
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.029563217000000003,
+              0.042647789000000005
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137194,
+              0.022975875,
+              0.022975875
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.018071356,
+              0.018071356
+            ],
+            [
+              "<method 'close' of 'sqlite3.Connection' objects>",
+              4,
+              0.011865865000000001,
+              0.011865865000000001
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.011641429,
+              0.011641429
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.008070328,
+              0.008070328
+            ],
+            [
+              "<listcomp>",
+              4,
+              0.00713115,
+              0.014615745000000001
+            ]
+          ]
+        },
+        {
+          "results": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "wall_seconds": 4.984438631000003,
+          "thread_cpu_seconds": 0.999121978,
+          "top_self_time": [
+            [
+              "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+              8,
+              4.567450656,
+              4.567450656
+            ],
+            [
+              "<method 'execute' of 'sqlite3.Connection' objects>",
+              40,
+              0.142557218,
+              0.142557218
+            ],
+            [
+              "_lexical_scores",
+              4,
+              0.06590718000000001,
+              0.162936821
+            ],
+            [
+              "<method 'findall' of 're.Pattern' objects>",
+              15124,
+              0.04305254,
+              0.04305254
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.029785002,
+              0.044229598
+            ],
+            [
+              "<genexpr>",
+              44,
+              0.025960564000000002,
+              0.025960564000000002
+            ],
+            [
+              "<dictcomp>",
+              4,
+              0.021127795,
+              0.075997064
+            ],
+            [
+              "<method 'get' of 'dict' objects>",
+              137194,
+              0.018671402,
+              0.018671402
+            ],
+            [
+              "<method 'startswith' of 'str' objects>",
+              30280,
+              0.009403135,
+              0.009403135
+            ],
+            [
+              "<method 'format' of 'str' objects>",
+              15208,
+              0.009182017,
+              0.009182017
+            ],
+            [
+              "<listcomp>",
+              4,
+              0.007259201000000001,
+              0.012426059000000001
+            ],
+            [
+              "<method 'close' of 'sqlite3.Connection' objects>",
+              4,
+              0.006048459,
+              0.006048459
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

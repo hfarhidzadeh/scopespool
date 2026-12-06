@@ -1,0 +1,3 @@
+# GroupMemBench evidence mapping
+
+The published GroupMemBench question records provide the question, answer, asker ID and question ID. They do not identify the supporting message IDs. A loader can preserve questions and conversations, but message level evidence recall would have no released target to score. Defer the evidence retrieval loader until the authors release those IDs or reviewers create a separately documented anchor set. The [Stage C literature review](multi_user_memory_review.md) records the release scope and source. [Authors' repository](https://github.com/UCSB-NLP-Chang/GroupMemBench)

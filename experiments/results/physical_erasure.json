@@ -1,0 +1,268 @@
+{
+  "canary": "unique_retracted_canary_8f4d2a91c6b743e0",
+  "python": "3.9.6",
+  "sqlite": "3.39.5",
+  "store_sha256": "dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6",
+  "trials": [
+    {
+      "journal_mode": "WAL",
+      "keyed": false,
+      "before": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": true
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "during_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": true
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "after_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": true
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "after_checkpoint": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "readable_before": true,
+      "readable_after": false,
+      "plaintext_present_after_retraction": true,
+      "plaintext_files_after_retraction": [
+        "-wal"
+      ]
+    },
+    {
+      "journal_mode": "WAL",
+      "keyed": true,
+      "before": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "during_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "after_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "after_checkpoint": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "readable_before": true,
+      "readable_after": false,
+      "plaintext_present_after_retraction": false,
+      "plaintext_files_after_retraction": []
+    },
+    {
+      "journal_mode": "PERSIST",
+      "keyed": false,
+      "before": {
+        "": {
+          "exists": true,
+          "contains_canary": true
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "during_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": true
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": true,
+          "contains_canary": true
+        }
+      },
+      "after_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "after_checkpoint": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "readable_before": true,
+      "readable_after": false,
+      "plaintext_present_after_retraction": false,
+      "plaintext_files_after_retraction": []
+    },
+    {
+      "journal_mode": "PERSIST",
+      "keyed": true,
+      "before": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "during_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": true,
+          "contains_canary": false
+        }
+      },
+      "after_retraction": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "after_checkpoint": {
+        "": {
+          "exists": true,
+          "contains_canary": false
+        },
+        "-wal": {
+          "exists": false,
+          "contains_canary": false
+        },
+        "-journal": {
+          "exists": false,
+          "contains_canary": false
+        }
+      },
+      "readable_before": true,
+      "readable_after": false,
+      "plaintext_present_after_retraction": false,
+      "plaintext_files_after_retraction": []
+    }
+  ],
+  "api_control_passed": true,
+  "plaintext_present_after_retraction": true
+}

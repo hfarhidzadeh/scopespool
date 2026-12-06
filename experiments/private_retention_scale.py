@@ -91,6 +91,8 @@ TITLE = "Private retention scale benchmark"
 EMBEDDERS = {
     "ngram": "NGramHashEmbedder, hybrid search; each arm embeds the fixture at its first "
              "observer read, before any timed call",
+    "minilm": "SentenceTransformerEmbedder, all-MiniLM-L6-v2, hybrid search; each arm "
+              "embeds the fixture at its first observer read, before any timed call",
 }
 
 
@@ -120,6 +122,9 @@ BUDGETS = {
 def make_embedder(name):
     if name is None:
         return None
+    if name == "minilm":
+        from dynmemory import SentenceTransformerEmbedder
+        return SentenceTransformerEmbedder()
     if name != "ngram":
         raise ValueError("unknown embedder: {}".format(name))
     from dynmemory import NGramHashEmbedder  # the same package as MemoryStore
@@ -710,6 +715,7 @@ def main(argv=None):
     report = {
         "schema": SCHEMA_VERSION, "python": platform.python_version(), "sqlite": sqlite3.sqlite_version,
         "platform": platform.platform(), "cpu_count": os.cpu_count(), "store_sha256": store_hash,
+        "gil_enabled": sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else None,
         "elapsed_seconds": perf_counter() - start,
         "correctness_passed": correct_pairs == len(pairs), "correct_pairs": correct_pairs,
         "availability_passed": available_pairs == len(pairs), "available_pairs": available_pairs,

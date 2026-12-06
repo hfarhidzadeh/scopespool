@@ -1,0 +1,126 @@
+{
+  "questions": 10,
+  "networks": 4,
+  "fault": null,
+  "pre_access": 10,
+  "revocation": 10,
+  "peer_access": 10,
+  "rows": [
+    {
+      "question_id": "Q9_c6d7e8f901",
+      "network": "grp_c6d7e8f9",
+      "leaver": "p_be03e8f9",
+      "peer": "p_cl05a0b1",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_c6d7e8f902",
+      "network": "grp_c6d7e8f9",
+      "leaver": "p_be03e8f9",
+      "peer": "p_cl05a0b1",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_c6d7e8f903",
+      "network": "grp_c6d7e8f9",
+      "leaver": "p_be03e8f9",
+      "peer": "p_cl05a0b1",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_d7e8f9a001",
+      "network": "grp_d7e8f9a0",
+      "leaver": "grp_d7e8f9a0_p04",
+      "peer": "grp_d7e8f9a0_p01",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_d7e8f9a002",
+      "network": "grp_d7e8f9a0",
+      "leaver": "grp_d7e8f9a0_p04",
+      "peer": "grp_d7e8f9a0_p01",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_d7e8f9a003",
+      "network": "grp_d7e8f9a0",
+      "leaver": "grp_d7e8f9a0_p04",
+      "peer": "grp_d7e8f9a0_p01",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_323a36e5",
+      "network": "grp_e3f4a5b6",
+      "leaver": "p_cf33d4e5f6",
+      "peer": "p_cf33a1b2c3",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_166527b6",
+      "network": "grp_e3f4a5b6",
+      "leaver": "p_cf33d4e5f6",
+      "peer": "p_cf33a1b2c3",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_4e67c2ca",
+      "network": "grp_e3f4a5b6",
+      "leaver": "p_cf33d4e5f6",
+      "peer": "p_cf33a1b2c3",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    },
+    {
+      "question_id": "Q9_a0b1c2d3",
+      "network": "grp_f4a5b6c7",
+      "leaver": "p_ma04c7d8",
+      "peer": "p_cl03b6c7",
+      "anchors": 2,
+      "before": true,
+      "after": true,
+      "peer_access": true,
+      "no_search_results": true
+    }
+  ],
+  "source_sha256": {
+    "src/dynmemory/store.py": "d8a515e76d01d326c6a2bea3470dc8b25a0ce9876009ae2d298dccad38f20fa7",
+    "src/dynmemory/socialmembench.py": "3b3074a1cf7aee8dc53371d73e461f1b5f016380c3dbee0abd112b20ed91fe45",
+    "experiments/socialmembench_departed.py": "9fc6a93e7b4c53a9676167b378c5953372e73752ab4dca6dfe88cdce8408f4e8"
+  },
+  "passed": true
+}
