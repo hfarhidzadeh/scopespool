@@ -182,9 +182,29 @@ since only in how prune reads its candidates, which search does not use. The
 n-gram embedder matches spelling, not meaning, so this tests the vector path's
 isolation, not a semantic model's.
 
-**MiniLM.** The runner supports `--embedder minilm` with the same audience
-rules and leak fault. The full MiniLM audience and fault reports are pending;
-the recorded n-gram results do not establish isolation for that model.
+**MiniLM.** The [full run](../experiments/results/evermembench_audience_minilm.md)
+completed on December 6 with all 791 cross-group questions across the five
+projects and no skipped questions. Determinism held; the power control ranked
+hidden cited evidence for 359/791 questions (45.4%), above the fixed 25% floor.
+FULL equalled VISIBLE for 791/791 questions, and no hidden-group message appeared
+in FULL's top ten for any question. Visible-group all-required@10 was 0.05689.
+The [leak-fault run](../experiments/results/evermembench_audience_minilm_fault.md)
+failed noninterference for 791/791 questions and hidden exclusion for 693/791
+(87.6%), exceeding both fixed detection thresholds. The two runs used identical
+question IDs, staged askers, input fingerprints and model provenance. These
+results support the audience-isolation rule on this staged cohort; they do not
+establish answer accuracy or universal isolation on other data.
+
+These are preserved results from runner commit `9ed2ee1` (script SHA-256
+`bc38a3114597…`), before the later query-prefix checkpoints and n-gram caching.
+The measured store SHA-256 is `dd592ed785db…`. Both runs used Python 3.11.0,
+sentence-transformers 3.4.1, transformers 4.46.3, torch 2.2.2 and NumPy 1.26.4,
+with cached `all-MiniLM-L6-v2` on CPU, maximum sequence length 256 and minimum
+similarity 0.3. The JSON reports record full source, input, weight, tokenizer
+and configuration hashes; the model weight fingerprint is `f8770195e709…`.
+The saved reports were checked against the original source, pinned inputs and
+topic/determinism checkpoints before publication, and the cached model's
+fingerprints were rechecked. They are not reruns of the newer runner.
 
 Audience runs save completed topics and the determinism check in a checkpoint
 directory. Use `--checkpoint-dir` to choose a durable location and reuse it
@@ -198,7 +218,7 @@ Limits: the asker is staged, since the dataset names none; membership is
 inferred from who posted, so members who never posted are missing; membership
 is not dated, so a member reads a group's whole history; there is no roster;
 group names only mean something within one project; the default run is
-lexical, and the hybrid run uses only the n-gram baseline embedder.
+lexical, and the recorded hybrid runs use n-gram or MiniLM as named above.
 
 ```bash
 python3 -I experiments/evermembench_audience.py --data /path/to/EverMemBench-Dynamic \
