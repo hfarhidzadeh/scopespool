@@ -1,0 +1,57 @@
+{
+  "status": "exploratory_agent_consensus_no_go_for_tuning",
+  "provenance": "AI-agent exact-consensus candidate; not human-adjudicated or validated ground truth",
+  "candidate_sha256": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+  "input_sha256": {
+    "data": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "base_annotations": "a2b75e3795557b9aa15fe84fda8eaba2284458ba947eafc22e353698936ae2b8",
+    "review_manifest": "fa303fc6e2ca1c21a3c0a87302fb1a8a4fb454dd053bc7eb9fff8cbf39d2055a"
+  },
+  "candidate_counts": {
+    "total_questions": 70,
+    "exact_agreement_included": 4,
+    "unresolved_or_excluded": 66
+  },
+  "evaluated_cohort": {
+    "v3_questions": 4,
+    "categories": {
+      "current": 1,
+      "both": 1,
+      "latest_event": 1,
+      "context": 1
+    },
+    "detector_positives": 1,
+    "detector_negatives": 3
+  },
+  "retrieval_controls": {
+    "ngram": {
+      "c1_unchanged": true,
+      "c2_zero": true,
+      "c3_shift": 0.0,
+      "c3_detail": {
+        "lexical": 0.0,
+        "semantic": 0.0
+      }
+    },
+    "minilm": {
+      "c1_unchanged": true,
+      "c2_zero": true,
+      "c3_shift": 0.0,
+      "c3_detail": {
+        "lexical": 0.0,
+        "semantic": 0.0
+      }
+    }
+  },
+  "detector_controls": {
+    "c1_never_is_none": true,
+    "c2_oracle_candidate": true
+  },
+  "decision": "Do not create development/holdout splits, tune detectors, or claim generalization. Four cases with one positive cannot support a meaningful holdout; no family-disjoint split with usable positive cases is available.",
+  "descriptive_results_only": true,
+  "experiment_report_paths": [
+    "experiments/results/longmemeval_agent_consensus_v3_ngram.json",
+    "experiments/results/longmemeval_agent_consensus_v3_minilm.json",
+    "experiments/results/longmemeval_agent_consensus_detector_minilm.json"
+  ]
+}

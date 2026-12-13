@@ -1,0 +1,557 @@
+{
+  "semantic": "sentence-transformers",
+  "questions": 4,
+  "controls": {
+    "c1_never_is_none": true,
+    "c2_oracle_candidate": true
+  },
+  "verdict": "overlap: not usable (a, b, e); hash: not usable (a, b, c, d, e); minilm: not usable (a, b, c, d, e)",
+  "readings": {
+    "overlap": {
+      "score": {
+        "name": "overlap",
+        "positives": {
+          "n": 1,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": 0.0
+        },
+        "current": {
+          "n": 0,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": NaN
+        },
+        "negatives": {
+          "n": 3,
+          "fired": 0
+        },
+        "controls": {
+          "n": 40,
+          "fired": 0
+        }
+      },
+      "vs_random": null,
+      "rr_gain": null,
+      "oracle_gain": null,
+      "recovery": NaN,
+      "failed": [
+        "a: recall on current positives below 0.5",
+        "b: does not beat random with p < 0.05",
+        "e: recovers less than half of the oracle's rank gain, or not significantly"
+      ]
+    },
+    "hash": {
+      "score": {
+        "name": "hash",
+        "positives": {
+          "n": 1,
+          "fired": 1,
+          "correct": 0,
+          "wrong": 1,
+          "recall": 0.0
+        },
+        "current": {
+          "n": 0,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": NaN
+        },
+        "negatives": {
+          "n": 3,
+          "fired": 1
+        },
+        "controls": {
+          "n": 40,
+          "fired": 9
+        }
+      },
+      "vs_random": null,
+      "rr_gain": null,
+      "oracle_gain": null,
+      "recovery": NaN,
+      "failed": [
+        "a: recall on current positives below 0.5",
+        "b: does not beat random with p < 0.05",
+        "c: fires on more than 5% of control turns",
+        "d: fires on more than 20% of negatives",
+        "e: recovers less than half of the oracle's rank gain, or not significantly"
+      ]
+    },
+    "minilm": {
+      "score": {
+        "name": "minilm",
+        "positives": {
+          "n": 1,
+          "fired": 1,
+          "correct": 0,
+          "wrong": 1,
+          "recall": 0.0
+        },
+        "current": {
+          "n": 0,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": NaN
+        },
+        "negatives": {
+          "n": 3,
+          "fired": 1
+        },
+        "controls": {
+          "n": 40,
+          "fired": 14
+        }
+      },
+      "vs_random": null,
+      "rr_gain": null,
+      "oracle_gain": null,
+      "recovery": NaN,
+      "failed": [
+        "a: recall on current positives below 0.5",
+        "b: does not beat random with p < 0.05",
+        "c: fires on more than 5% of control turns",
+        "d: fires on more than 20% of negatives",
+        "e: recovers less than half of the oracle's rank gain, or not significantly"
+      ]
+    },
+    "never": {
+      "score": {
+        "name": "never",
+        "positives": {
+          "n": 1,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": 0.0
+        },
+        "current": {
+          "n": 0,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": NaN
+        },
+        "negatives": {
+          "n": 3,
+          "fired": 0
+        },
+        "controls": {
+          "n": 40,
+          "fired": 0
+        }
+      },
+      "vs_random": null,
+      "rr_gain": null,
+      "oracle_gain": null,
+      "recovery": NaN,
+      "failed": []
+    },
+    "top": {
+      "score": {
+        "name": "top",
+        "positives": {
+          "n": 1,
+          "fired": 1,
+          "correct": 0,
+          "wrong": 1,
+          "recall": 0.0
+        },
+        "current": {
+          "n": 0,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": NaN
+        },
+        "negatives": {
+          "n": 3,
+          "fired": 3
+        },
+        "controls": {
+          "n": 40,
+          "fired": 40
+        }
+      },
+      "vs_random": null,
+      "rr_gain": null,
+      "oracle_gain": null,
+      "recovery": NaN,
+      "failed": []
+    },
+    "oracle-cand": {
+      "score": {
+        "name": "oracle-cand",
+        "positives": {
+          "n": 1,
+          "fired": 1,
+          "correct": 1,
+          "wrong": 0,
+          "recall": 1.0
+        },
+        "current": {
+          "n": 0,
+          "fired": 0,
+          "correct": 0,
+          "wrong": 0,
+          "recall": NaN
+        },
+        "negatives": {
+          "n": 3,
+          "fired": 0
+        },
+        "controls": {
+          "n": 40,
+          "fired": 0
+        }
+      },
+      "vs_random": null,
+      "rr_gain": null,
+      "oracle_gain": null,
+      "recovery": NaN,
+      "failed": []
+    }
+  },
+  "candidate_recall": {
+    "targets": 1,
+    "in_candidates": 1,
+    "questions": 1,
+    "positives": 1
+  },
+  "tables": {
+    "none": {
+      "current": {
+        "n": 1,
+        "rr": 0.0,
+        "all_required": 0.0
+      },
+      "both": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.5,
+        "all_required": 0.75
+      }
+    },
+    "oracle": {
+      "current": {
+        "n": 1,
+        "rr": 0.0,
+        "all_required": 0.0
+      },
+      "both": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 0.0
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.5,
+        "all_required": 0.5
+      }
+    },
+    "overlap": {
+      "current": {
+        "n": 1,
+        "rr": 0.0,
+        "all_required": 0.0
+      },
+      "both": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.5,
+        "all_required": 0.75
+      }
+    },
+    "hash": {
+      "current": {
+        "n": 1,
+        "rr": 0.0,
+        "all_required": 0.0
+      },
+      "both": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.75,
+        "all_required": 0.75
+      }
+    },
+    "minilm": {
+      "current": {
+        "n": 1,
+        "rr": 0.0,
+        "all_required": 0.0
+      },
+      "both": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.625,
+        "all_required": 0.75
+      }
+    },
+    "top": {
+      "current": {
+        "n": 1,
+        "rr": 0.0,
+        "all_required": 0.0
+      },
+      "both": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 0.5,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.625,
+        "all_required": 0.75
+      }
+    },
+    "random": {
+      "current": {
+        "n": 1,
+        "rr": 0.07142857142857142,
+        "all_required": 0.5
+      },
+      "both": {
+        "n": 1,
+        "rr": 0.55,
+        "all_required": 0.7
+      },
+      "latest_event": {
+        "n": 1,
+        "rr": 1.0,
+        "all_required": 1.0
+      },
+      "context": {
+        "n": 1,
+        "rr": 0.7,
+        "all_required": 1.0
+      },
+      "all": {
+        "n": 4,
+        "rr": 0.5803571428571428,
+        "all_required": 0.8
+      }
+    }
+  },
+  "sweep": [
+    {
+      "detector": "overlap",
+      "threshold": 0.2,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 1,
+      "controls_fired": 12,
+      "controls_n": 40
+    },
+    {
+      "detector": "overlap",
+      "threshold": 0.3,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 0,
+      "controls_fired": 6,
+      "controls_n": 40
+    },
+    {
+      "detector": "overlap",
+      "threshold": 0.4,
+      "recall_current": NaN,
+      "wrong_positives": 0,
+      "negatives_fired": 0,
+      "controls_fired": 1,
+      "controls_n": 40
+    },
+    {
+      "detector": "overlap",
+      "threshold": 0.5,
+      "recall_current": NaN,
+      "wrong_positives": 0,
+      "negatives_fired": 0,
+      "controls_fired": 0,
+      "controls_n": 40
+    },
+    {
+      "detector": "overlap",
+      "threshold": 0.6,
+      "recall_current": NaN,
+      "wrong_positives": 0,
+      "negatives_fired": 0,
+      "controls_fired": 0,
+      "controls_n": 40
+    },
+    {
+      "detector": "hash",
+      "threshold": 0.4,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 3,
+      "controls_fired": 35,
+      "controls_n": 40
+    },
+    {
+      "detector": "hash",
+      "threshold": 0.5,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 3,
+      "controls_fired": 22,
+      "controls_n": 40
+    },
+    {
+      "detector": "hash",
+      "threshold": 0.6,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 1,
+      "controls_fired": 9,
+      "controls_n": 40
+    },
+    {
+      "detector": "hash",
+      "threshold": 0.7,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 0,
+      "controls_fired": 3,
+      "controls_n": 40
+    },
+    {
+      "detector": "hash",
+      "threshold": 0.8,
+      "recall_current": NaN,
+      "wrong_positives": 0,
+      "negatives_fired": 0,
+      "controls_fired": 0,
+      "controls_n": 40
+    },
+    {
+      "detector": "minilm",
+      "threshold": 0.4,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 2,
+      "controls_fired": 29,
+      "controls_n": 40
+    },
+    {
+      "detector": "minilm",
+      "threshold": 0.5,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 1,
+      "controls_fired": 22,
+      "controls_n": 40
+    },
+    {
+      "detector": "minilm",
+      "threshold": 0.6,
+      "recall_current": NaN,
+      "wrong_positives": 1,
+      "negatives_fired": 1,
+      "controls_fired": 14,
+      "controls_n": 40
+    },
+    {
+      "detector": "minilm",
+      "threshold": 0.7,
+      "recall_current": NaN,
+      "wrong_positives": 0,
+      "negatives_fired": 0,
+      "controls_fired": 7,
+      "controls_n": 40
+    },
+    {
+      "detector": "minilm",
+      "threshold": 0.8,
+      "recall_current": NaN,
+      "wrong_positives": 0,
+      "negatives_fired": 0,
+      "controls_fired": 1,
+      "controls_n": 40
+    }
+  ],
+  "annotations": "ai_consensus_candidate.json",
+  "annotations_sha256": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+  "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "annotation_review": "Annotations are provisional; see the selected file's review metadata for category decisions. Required-evidence groups and update relations remain partly AI-derived."
+}
