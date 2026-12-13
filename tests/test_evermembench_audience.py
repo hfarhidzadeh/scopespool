@@ -3,6 +3,8 @@ import copy
 import importlib.util
 import io
 import json
+import signal
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -314,6 +316,45 @@ class MainTests(unittest.TestCase):
 
 
 class CheckpointTests(unittest.TestCase):
+    def test_killed_process_resumes_durable_prefix_and_matches_uninterrupted_report(self):
+        # Unlike a raised exception, SIGKILL cannot execute finally blocks or
+        # flush Python buffers. Kill only after the atomic checkpoint write.
+        child = r'''
+import os, signal, sys
+sys.path.insert(0, str(__import__('pathlib').Path.cwd() / 'tests'))
+from test_evermembench_audience import audience, suite
+output, mode, fault = sys.argv[1:]
+original = audience.write_checkpoint
+def write(directory, name, identity, result):
+    original(directory, name, identity, result)
+    if mode == 'kill' and name == 'queries_01' and result['next_query'] == 1:
+        os.kill(os.getpid(), signal.SIGKILL)
+audience.write_checkpoint = write
+args = ['--topic', '01', '--embedder', 'ngram', '--output', output]
+if fault == 'leak':
+    args += ['--fault', 'leak']
+sys.exit(audience.main(args, loader=lambda topic: suite()))
+'''
+        for fault in ('normal', 'leak'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                output, fresh = root / 'resumed', root / 'fresh'
+                def run(path, mode):
+                    return subprocess.run([sys.executable, '-c', child, str(path), mode, fault],
+                                          cwd=SCRIPT.parents[1], capture_output=True, text=True, timeout=30)
+                killed = run(output, 'kill')
+                self.assertEqual(killed.returncode, -signal.SIGKILL, killed.stderr)
+                checkpoint = root / 'resumed.checkpoints' / 'queries_01.json'
+                self.assertEqual(json.loads(checkpoint.read_text())['result']['next_query'], 1)
+                self.assertFalse(output.with_suffix('.json').exists())
+                resumed = run(output, 'resume')
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                self.assertIn('resuming after query 1/2', resumed.stderr)
+                uninterrupted = run(fresh, 'fresh')
+                self.assertEqual(uninterrupted.returncode, 0, uninterrupted.stderr)
+                self.assertEqual(json.loads(output.with_suffix('.json').read_text()),
+                                 json.loads(fresh.with_suffix('.json').read_text()))
+
     def loader(self, topic):
         data = suite()
         data["id"] = topic

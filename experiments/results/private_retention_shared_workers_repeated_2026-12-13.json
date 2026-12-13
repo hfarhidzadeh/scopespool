@@ -1,0 +1,835 @@
+{
+  "smoke": false,
+  "memories": 1024,
+  "readers": 8,
+  "searches_per_reader": 12,
+  "python": "3.9.6",
+  "sqlite": "3.39.5",
+  "platform": "macOS-13.7.8-x86_64-i386-64bit",
+  "cpu_count": 4,
+  "started_utc": "2026-12-13T15:14:45.249889+00:00",
+  "finished_utc": "2026-12-13T15:16:15.583201+00:00",
+  "source_sha256": {
+    "src/dynmemory/store.py": "dd592ed785db8a06598c7a9500ce5ea3dd453429450a698d84ff8453c803d9b6",
+    "src/dynmemory/server.py": "7b62215eabff9fc2a3ea5da6f273808ec9d3cf39546de8d0dafd6fcabe07cc74",
+    "src/dynmemory/auth.py": "0ebae134bfa15a25b32865aa7f7b560e04d9365c5902883511d8fd3d9007f2fd",
+    "src/dynmemory/cli.py": "b9bcfd11666484f3a52c2c5b5c7d9582a52e27d627daa7e94df22016f42bacb9",
+    "experiments/private_retention_scale.py": "ca1dbf2705220be702bec66e4f23e77e0cbe05b139ed1b467014aa9a1a833c62",
+    "experiments/private_retention_socket.py": "c596c7250cce86925f5f2c22e691a8c6aa0e25d5f9f774089033b545187b7a49",
+    "experiments/private_retention_socket_processes.py": "959daded787523de235074e62b145fa0073677fec224701ff012b150714a73a9"
+  },
+  "exact_search_outputs": true,
+  "completed_without_errors": true,
+  "arms": [
+    {
+      "processes": 1,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 247.66879299999988,
+          "p95_ms": 405.9086020000002
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.3436249999999603,
+          "p95_ms": 4.847671000000275
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.0407003359999996,
+      "successful_searches_per_second": 31.571674085545276,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 1
+    },
+    {
+      "processes": 2,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 59.28715299999965,
+          "p95_ms": 312.80016700000067
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.1382585000004894,
+          "p95_ms": 4.441574999999531
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.2330451819999997,
+      "successful_searches_per_second": 77.85602782558865,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 1
+    },
+    {
+      "processes": 1,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 203.5177370000012,
+          "p95_ms": 568.2353859999996
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 9.729891500000143,
+          "p95_ms": 16.38898000000033
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.1545423550000002,
+      "successful_searches_per_second": 30.432306558774986,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 1
+    },
+    {
+      "processes": 2,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 77.41835999999935,
+          "p95_ms": 278.52961900000037
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 9.131382000001409,
+          "p95_ms": 12.752702000000227
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.6100357159999987,
+      "successful_searches_per_second": 59.62600645810771,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 1
+    },
+    {
+      "processes": 2,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 92.32660899999878,
+          "p95_ms": 599.7302060000003
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 4.669493499999788,
+          "p95_ms": 36.314777999997716
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 2.417102760999999,
+      "successful_searches_per_second": 39.716970891334,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 2
+    },
+    {
+      "processes": 1,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 267.6826960000014,
+          "p95_ms": 667.8147190000061
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 9.621561500001263,
+          "p95_ms": 10.35450799999893
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.627516769000003,
+      "successful_searches_per_second": 26.46438489834033,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 2
+    },
+    {
+      "processes": 2,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 93.26627200000459,
+          "p95_ms": 413.62653999999566
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 16.231680500002454,
+          "p95_ms": 67.6043830000026
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 2.0064489539999997,
+      "successful_searches_per_second": 47.84572256803101,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 2
+    },
+    {
+      "processes": 1,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 153.4814694999973,
+          "p95_ms": 836.7394469999994
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 5.118247999998715,
+          "p95_ms": 12.358804000001555
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.6174605630000016,
+      "successful_searches_per_second": 26.537953442230783,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 2
+    },
+    {
+      "processes": 1,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 188.77055800000164,
+          "p95_ms": 563.6482219999976
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 8.881800500002868,
+          "p95_ms": 12.16678399999438
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 2.9207420440000007,
+      "successful_searches_per_second": 32.86835966812274,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 3
+    },
+    {
+      "processes": 2,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 67.35517750000142,
+          "p95_ms": 418.8257429999993
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 10.428561999997754,
+          "p95_ms": 16.100173000005213
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.7083758169999967,
+      "successful_searches_per_second": 56.19372449826722,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 3
+    },
+    {
+      "processes": 1,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 210.28364350000217,
+          "p95_ms": 535.0044980000064
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.240782499999483,
+          "p95_ms": 4.722215999997559
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.223212238000002,
+      "successful_searches_per_second": 29.783952439808257,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 3
+    },
+    {
+      "processes": 2,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 72.10109300000056,
+          "p95_ms": 359.2107010000021
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.1893449999978998,
+          "p95_ms": 5.7623140000018225
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.6906221959999996,
+      "successful_searches_per_second": 56.78382800553272,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 3
+    },
+    {
+      "processes": 2,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 42.01268650000145,
+          "p95_ms": 250.70133200000555
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 8.178977000007137,
+          "p95_ms": 9.384982000000264
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.1961856909999966,
+      "successful_searches_per_second": 80.25509811921022,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 4
+    },
+    {
+      "processes": 1,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 238.712998000004,
+          "p95_ms": 406.2268620000111
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.235030999997889,
+          "p95_ms": 4.067115999987436
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.0062332369999893,
+      "successful_searches_per_second": 31.933649997097792,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 4
+    },
+    {
+      "processes": 2,
+      "private": false,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 57.8760929999973,
+          "p95_ms": 326.2333619999964
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 2.2847839999968755,
+          "p95_ms": 4.7818599999942535
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 1.4470365149999935,
+      "successful_searches_per_second": 66.34248618114549,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 4
+    },
+    {
+      "processes": 1,
+      "private": true,
+      "search": {
+        "attempts": 96,
+        "successes": 96,
+        "success_latency": {
+          "samples": 96,
+          "p50_ms": 235.39464650000497,
+          "p95_ms": 460.8526000000097
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "personal_list": {
+        "attempts": 8,
+        "successes": 8,
+        "success_latency": {
+          "samples": 8,
+          "p50_ms": 8.054896000004419,
+          "p95_ms": 10.824659000007841
+        },
+        "errors": {},
+        "error_latency": null
+      },
+      "elapsed_seconds": 3.067097326999999,
+      "successful_searches_per_second": 31.29995228873284,
+      "archived": 877,
+      "retained_ok": true,
+      "revocation_ok": true,
+      "survivor_ok": true,
+      "repetition": 4
+    }
+  ],
+  "repetitions": 4,
+  "exact_outputs_by_repetition": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "arm_order": [
+    [
+      {
+        "private": false,
+        "processes": 1
+      },
+      {
+        "private": false,
+        "processes": 2
+      },
+      {
+        "private": true,
+        "processes": 1
+      },
+      {
+        "private": true,
+        "processes": 2
+      }
+    ],
+    [
+      {
+        "private": false,
+        "processes": 2
+      },
+      {
+        "private": true,
+        "processes": 1
+      },
+      {
+        "private": true,
+        "processes": 2
+      },
+      {
+        "private": false,
+        "processes": 1
+      }
+    ],
+    [
+      {
+        "private": true,
+        "processes": 1
+      },
+      {
+        "private": true,
+        "processes": 2
+      },
+      {
+        "private": false,
+        "processes": 1
+      },
+      {
+        "private": false,
+        "processes": 2
+      }
+    ],
+    [
+      {
+        "private": true,
+        "processes": 2
+      },
+      {
+        "private": false,
+        "processes": 1
+      },
+      {
+        "private": false,
+        "processes": 2
+      },
+      {
+        "private": true,
+        "processes": 1
+      }
+    ]
+  ],
+  "summary": [
+    {
+      "private": false,
+      "processes": 1,
+      "repetitions": 4,
+      "throughput_median": 30.677813262676764,
+      "throughput_min": 26.537953442230783,
+      "throughput_max": 31.933649997097792
+    },
+    {
+      "private": false,
+      "processes": 2,
+      "repetitions": 4,
+      "throughput_median": 61.5631570933391,
+      "throughput_min": 39.716970891334,
+      "throughput_max": 77.85602782558865
+    },
+    {
+      "private": true,
+      "processes": 1,
+      "repetitions": 4,
+      "throughput_median": 30.86612942375391,
+      "throughput_min": 26.46438489834033,
+      "throughput_max": 32.86835966812274
+    },
+    {
+      "private": true,
+      "processes": 2,
+      "repetitions": 4,
+      "throughput_median": 57.90986547818747,
+      "throughput_min": 47.84572256803101,
+      "throughput_max": 80.25509811921022
+    }
+  ],
+  "verification_profile": {
+    "samples_per_reader": 1000,
+    "measurements": [
+      {
+        "repetition": 1,
+        "mode": "memory",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.022001209999999105,
+        "checks_per_second": 45452.04559203974,
+        "mean_check_seconds": 2.134020999999109e-05,
+        "p95_check_seconds": 3.18430000021408e-05
+      },
+      {
+        "repetition": 1,
+        "mode": "shared_sqlite",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.3910588560000008,
+        "checks_per_second": 2557.159835807421,
+        "mean_check_seconds": 0.0003897818250002132,
+        "p95_check_seconds": 0.0005912769999980583
+      },
+      {
+        "repetition": 1,
+        "mode": "memory",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 0.16049432200000524,
+        "checks_per_second": 49846.000159430805,
+        "mean_check_seconds": 6.263907700000359e-05,
+        "p95_check_seconds": 2.209900000593734e-05
+      },
+      {
+        "repetition": 1,
+        "mode": "shared_sqlite",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 2.5100211820000027,
+        "checks_per_second": 3187.224098892083,
+        "mean_check_seconds": 0.0024788231527499427,
+        "p95_check_seconds": 0.005439178999992578
+      },
+      {
+        "repetition": 2,
+        "mode": "shared_sqlite",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.3710413130000063,
+        "checks_per_second": 2695.1176727858956,
+        "mean_check_seconds": 0.00036956813199982716,
+        "p95_check_seconds": 0.0005270329999973455
+      },
+      {
+        "repetition": 2,
+        "mode": "memory",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.019242701999999667,
+        "checks_per_second": 51967.753800896426,
+        "mean_check_seconds": 1.869061800017846e-05,
+        "p95_check_seconds": 2.1187000001532397e-05
+      },
+      {
+        "repetition": 2,
+        "mode": "shared_sqlite",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 2.608717569999996,
+        "checks_per_second": 3066.6409012609256,
+        "mean_check_seconds": 0.0025854915698751294,
+        "p95_check_seconds": 0.005480517999998824
+      },
+      {
+        "repetition": 2,
+        "mode": "memory",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 0.19805846999999233,
+        "checks_per_second": 40392.11249082309,
+        "mean_check_seconds": 7.871731799995097e-05,
+        "p95_check_seconds": 3.530200000056993e-05
+      },
+      {
+        "repetition": 3,
+        "mode": "memory",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.02222634000000312,
+        "checks_per_second": 44991.663044831475,
+        "mean_check_seconds": 2.149748799999429e-05,
+        "p95_check_seconds": 3.267799999662202e-05
+      },
+      {
+        "repetition": 3,
+        "mode": "shared_sqlite",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.3680910209999979,
+        "checks_per_second": 2716.719351869237,
+        "mean_check_seconds": 0.00036579810300014517,
+        "p95_check_seconds": 0.0005379419999940183
+      },
+      {
+        "repetition": 3,
+        "mode": "memory",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 0.1803919580000013,
+        "checks_per_second": 44347.874975667946,
+        "mean_check_seconds": 8.11624650001228e-05,
+        "p95_check_seconds": 3.224499999987529e-05
+      },
+      {
+        "repetition": 3,
+        "mode": "shared_sqlite",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 2.7616409050000073,
+        "checks_per_second": 2896.8284708978044,
+        "mean_check_seconds": 0.0027366487540000668,
+        "p95_check_seconds": 0.005815601000008996
+      },
+      {
+        "repetition": 4,
+        "mode": "shared_sqlite",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.3979889369999938,
+        "checks_per_second": 2512.632656419833,
+        "mean_check_seconds": 0.00039653008600008376,
+        "p95_check_seconds": 0.0006000919999991083
+      },
+      {
+        "repetition": 4,
+        "mode": "memory",
+        "readers": 1,
+        "checks": 1000,
+        "elapsed_seconds": 0.018983571000006805,
+        "checks_per_second": 52677.128028211424,
+        "mean_check_seconds": 1.8307377000240877e-05,
+        "p95_check_seconds": 2.151299999297862e-05
+      },
+      {
+        "repetition": 4,
+        "mode": "shared_sqlite",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 2.5174870990000073,
+        "checks_per_second": 3177.7719946123057,
+        "mean_check_seconds": 0.002495115652750037,
+        "p95_check_seconds": 0.005173025999994252
+      },
+      {
+        "repetition": 4,
+        "mode": "memory",
+        "readers": 8,
+        "checks": 8000,
+        "elapsed_seconds": 0.1565990389999996,
+        "checks_per_second": 51085.88182332345,
+        "mean_check_seconds": 5.815825587503731e-05,
+        "p95_check_seconds": 2.6959999999576212e-05
+      }
+    ],
+    "limitation": "Direct valid-token verification only. Latency includes scheduling under concurrency; it is not end-to-end request overhead."
+  },
+  "limitation": "Cyclic arm order; each arm occupies every position in four repetitions. Shared-host measurements are not a throughput guarantee. Revocation applies at request admission; already admitted work may finish."
+}
