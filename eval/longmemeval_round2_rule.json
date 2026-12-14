@@ -1,0 +1,17 @@
+{
+  "rule": "Keep four baseline inclusions. Admit unresolved cases only on >=3/4 matching complete, supported determinate ballots. Normalize answers by whitespace only (strip and collapse); preserve case, numbers, units, dates, wording. Compare order-independent groups of alternative user turn IDs and typed directed relation edges; exclude notes/rationales from voting. No fieldwise majority. Preserve all other cases as unresolved.",
+  "input_sha256": {
+    "data/review_2026-12-13/evidence/reviewer_a/ballot.json": "64302a074844f9b01956df466e69f1f3887b7a7ba9c92cf9368cb207af1265a2",
+    "data/review_2026-12-13/evidence/reviewer_b/ballot.json": "e0fa62de5c235f44755af9b0a5ff95bf0d3f6174ec45576e4521eef6a7855aa8",
+    "data/review_2026-12-13/evidence/ai_consensus_candidate.json": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+    "data/review_2026-12-13/evidence/coordinator/manifest.json": "fa303fc6e2ca1c21a3c0a87302fb1a8a4fb454dd053bc7eb9fff8cbf39d2055a",
+    "data/review_2026-12-13/evidence/ai_agent_comparison.json": "02a24593135a4fa2277732406ab4b0909f4e2e66c96dc7e51eb1db98af653f19"
+  },
+  "packet_sha256": {
+    "mapping.json": "1c1e8fa6c2a2de6792850fa43fb3c23aaa30a1f3568fd98a572443854e3658df",
+    "C/cases.md": "7801bd01bbe6daa19dc4e6f626ae7dc2473230e6a6d2051649d5b8e57237fb37",
+    "D/cases.md": "a22cd593812e0114069929de7c95c11a67e7c30220cc7e0b6e6d0f23a0a31065",
+    "C/instructions.md": "17633cfd3d964a7ff0a2965fe935912766d2e70f5a5f7a80f47c113f9514584c",
+    "D/instructions.md": "17633cfd3d964a7ff0a2965fe935912766d2e70f5a5f7a80f47c113f9514584c"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "inputs_sha256": {
+    "ballot_a": "05630a30074ee685a32688d6c92d97a52642bd68ec7bebe34b96cd2e2cce7b0c",
+    "ballot_b": "2104f5324e0b8d2bb6861987bdac6e41add3c4b7b244e4a9622a88edbbec2192",
+    "claim_pairs_md": "2ba753b0a7c33fbbf29c2f115a8ba459339c4e09c7eceb1d2ab76a90cb37d67a",
+    "comparison": "2e3236d3ccd1ee4c888da11efbb01a2cec4226223c3e2491f9370a24722d99d0",
+    "manifest": "6023a8acac92d4323644273c0ea4bd35fcc31b3d1a8bdb8d3e4b2663285db51c",
+    "packet_zip": "872e0dc06021ee69fba5abb60058a273dabae085874a0bd954461b2c7a8f361e"
+  },
+  "split": {
+    "family_to_split": {
+      "bicycles": "development",
+      "bookshelf": "holdout",
+      "commute": "holdout",
+      "coupon": "development",
+      "degree": "development",
+      "gift": "development",
+      "job": "development",
+      "packing": "development",
+      "paint": "development",
+      "playlists": "development",
+      "tennis racket": "holdout",
+      "theater": "holdout"
+    },
+    "seed": 20261214,
+    "sha256": "f6e9c598d09369a6b4c51c3cf4c136171b0f7bd1d7bf7b5b6c4d5acbc4ec5b2d"
+  },
+  "status": "exploratory AI-agent family split; frozen before scoring"
+}

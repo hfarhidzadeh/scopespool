@@ -1,0 +1,1407 @@
+{
+  "by_family": {
+    "bookshelf": {
+      "scoped_exact": {
+        "counts": {
+          "abstentions": 2,
+          "correct_dispute": 0,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 0,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 1,
+          "false_agreements": 0,
+          "false_disputes": 2,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 1,
+          "open_references": 1,
+          "scored_decisions": 2,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P019",
+          "P047"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          }
+        }
+      },
+      "scoped_lexical": {
+        "counts": {
+          "abstentions": 4,
+          "correct_dispute": 0,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 0,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 3,
+          "false_agreements": 0,
+          "false_disputes": 0,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 1,
+          "open_references": 1,
+          "scored_decisions": 0,
+          "total": 4
+        },
+        "determinate_error_ids": [],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "equivalent": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "incompatible": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          }
+        }
+      },
+      "store_exact": {
+        "counts": {
+          "abstentions": 0,
+          "correct_dispute": 1,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 1,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 2,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 0,
+          "open_references": 1,
+          "scored_decisions": 3,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P019",
+          "P047"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          }
+        }
+      }
+    },
+    "commute": {
+      "scoped_exact": {
+        "counts": {
+          "abstentions": 1,
+          "correct_dispute": 1,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 1,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 2,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 1,
+          "open_references": 1,
+          "scored_decisions": 3,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P002",
+          "P008"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          }
+        }
+      },
+      "scoped_lexical": {
+        "counts": {
+          "abstentions": 3,
+          "correct_dispute": 0,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 0,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 2,
+          "false_agreements": 0,
+          "false_disputes": 1,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 1,
+          "open_references": 1,
+          "scored_decisions": 1,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P002"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          }
+        }
+      },
+      "store_exact": {
+        "counts": {
+          "abstentions": 0,
+          "correct_dispute": 1,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 1,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 2,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 0,
+          "open_references": 1,
+          "scored_decisions": 3,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P002",
+          "P008"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          }
+        }
+      }
+    },
+    "tennis racket": {
+      "scoped_exact": {
+        "counts": {
+          "abstentions": 0,
+          "correct_dispute": 1,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 1,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 2,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 0,
+          "open_references": 1,
+          "scored_decisions": 3,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P012",
+          "P033"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          }
+        }
+      },
+      "scoped_lexical": {
+        "counts": {
+          "abstentions": 3,
+          "correct_dispute": 0,
+          "correct_no_dispute": 1,
+          "correct_relation_on_determinate": 0,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 2,
+          "false_agreements": 0,
+          "false_disputes": 0,
+          "false_merge_distinct": 1,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 1,
+          "open_references": 1,
+          "scored_decisions": 1,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P033"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 1,
+            "incompatible": 0
+          },
+          "equivalent": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "incompatible": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          }
+        }
+      },
+      "store_exact": {
+        "counts": {
+          "abstentions": 0,
+          "correct_dispute": 1,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 1,
+          "distinct_compatible": 1,
+          "eligible": 3,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 2,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 0,
+          "open_abstentions": 0,
+          "open_references": 1,
+          "scored_decisions": 3,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P012",
+          "P033"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          }
+        }
+      }
+    },
+    "theater": {
+      "scoped_exact": {
+        "counts": {
+          "abstentions": 0,
+          "correct_dispute": 1,
+          "correct_no_dispute": 1,
+          "correct_relation_on_determinate": 2,
+          "distinct_compatible": 1,
+          "eligible": 2,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 0,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 1,
+          "open_abstentions": 0,
+          "open_references": 1,
+          "scored_decisions": 2,
+          "total": 4
+        },
+        "determinate_error_ids": [],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 1,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "open": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          }
+        }
+      },
+      "scoped_lexical": {
+        "counts": {
+          "abstentions": 2,
+          "correct_dispute": 1,
+          "correct_no_dispute": 1,
+          "correct_relation_on_determinate": 2,
+          "distinct_compatible": 1,
+          "eligible": 2,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 0,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 1,
+          "open_abstentions": 1,
+          "open_references": 1,
+          "scored_decisions": 2,
+          "total": 4
+        },
+        "determinate_error_ids": [],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 1,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "open": {
+            "abstain": 1,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          }
+        }
+      },
+      "store_exact": {
+        "counts": {
+          "abstentions": 0,
+          "correct_dispute": 1,
+          "correct_no_dispute": 0,
+          "correct_relation_on_determinate": 1,
+          "distinct_compatible": 1,
+          "eligible": 2,
+          "eligible_abstentions": 0,
+          "false_agreements": 0,
+          "false_disputes": 1,
+          "false_merge_distinct": 0,
+          "false_merge_incompatible": 0,
+          "missing_reference": 1,
+          "open_abstentions": 0,
+          "open_references": 1,
+          "scored_decisions": 2,
+          "total": 4
+        },
+        "determinate_error_ids": [
+          "P013"
+        ],
+        "reference_by_prediction": {
+          "distinct_compatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "equivalent": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 0
+          },
+          "incompatible": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "missing": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          },
+          "open": {
+            "abstain": 0,
+            "distinct_compatible": 0,
+            "equivalent": 0,
+            "incompatible": 1
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "attention_flagged": false,
+      "id": "P002",
+      "reference": "equivalent",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "source_family": "commute",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": true,
+      "id": "P005",
+      "reference": "open",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "tennis racket",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P008",
+      "reference": "distinct_compatible",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "commute",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P012",
+      "reference": "equivalent",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "tennis racket",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P013",
+      "reference": "distinct_compatible",
+      "scoped_exact": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "distinct_compatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "distinct_compatible",
+        "source_attribution_control": true
+      },
+      "source_family": "theater",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": true,
+      "id": "P015",
+      "reference": null,
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "theater",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P016",
+      "reference": "incompatible",
+      "scoped_exact": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "bookshelf",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P019",
+      "reference": "distinct_compatible",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "bookshelf",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P021",
+      "reference": "incompatible",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "source_family": "theater",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P026",
+      "reference": "incompatible",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "commute",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": true,
+      "id": "P029",
+      "reference": "open",
+      "scoped_exact": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "bookshelf",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P031",
+      "reference": "incompatible",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "tennis racket",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P033",
+      "reference": "distinct_compatible",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "equivalent",
+        "source_attribution_control": true
+      },
+      "source_family": "tennis racket",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": true,
+      "id": "P038",
+      "reference": "open",
+      "scoped_exact": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": null,
+        "distinct_store_keys": true,
+        "hidden_source_control": true,
+        "raw_open_dispute": false,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "commute",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": true,
+      "id": "P044",
+      "reference": "open",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "theater",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    },
+    {
+      "attention_flagged": false,
+      "id": "P047",
+      "reference": "equivalent",
+      "scoped_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      },
+      "scoped_lexical": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "abstain",
+        "source_attribution_control": true
+      },
+      "source_family": "bookshelf",
+      "store_exact": {
+        "admin_resolution_control": true,
+        "distinct_store_keys": false,
+        "hidden_source_control": true,
+        "raw_open_dispute": true,
+        "relation": "incompatible",
+        "source_attribution_control": true
+      }
+    }
+  ],
+  "controls": {
+    "scoped_exact": {
+      "admin_resolution_control": {
+        "applicable": 12,
+        "passed": 12
+      },
+      "hidden_source_control": {
+        "applicable": 16,
+        "passed": 16
+      },
+      "source_attribution_control": {
+        "applicable": 16,
+        "passed": 16
+      }
+    },
+    "scoped_lexical": {
+      "admin_resolution_control": {
+        "applicable": 11,
+        "passed": 11
+      },
+      "hidden_source_control": {
+        "applicable": 16,
+        "passed": 16
+      },
+      "source_attribution_control": {
+        "applicable": 16,
+        "passed": 16
+      }
+    },
+    "store_exact": {
+      "admin_resolution_control": {
+        "applicable": 16,
+        "passed": 16
+      },
+      "hidden_source_control": {
+        "applicable": 16,
+        "passed": 16
+      },
+      "source_attribution_control": {
+        "applicable": 16,
+        "passed": 16
+      }
+    }
+  },
+  "family_split": {
+    "family_to_split": {
+      "bicycles": "development",
+      "bookshelf": "holdout",
+      "commute": "holdout",
+      "coupon": "development",
+      "degree": "development",
+      "gift": "development",
+      "job": "development",
+      "packing": "development",
+      "paint": "development",
+      "playlists": "development",
+      "tennis racket": "holdout",
+      "theater": "holdout"
+    },
+    "seed": 20261214,
+    "sha256": "f6e9c598d09369a6b4c51c3cf4c136171b0f7bd1d7bf7b5b6c4d5acbc4ec5b2d"
+  },
+  "family_split_manifest_sha256": "e46b06ea6cb76311fda1e70de68b484f4efb1f9a9a8a4392dd1ec6317bc1df58",
+  "holdout": {
+    "scoped_exact": {
+      "counts": {
+        "abstentions": 3,
+        "correct_dispute": 3,
+        "correct_no_dispute": 1,
+        "correct_relation_on_determinate": 4,
+        "distinct_compatible": 4,
+        "eligible": 11,
+        "eligible_abstentions": 1,
+        "false_agreements": 0,
+        "false_disputes": 6,
+        "false_merge_distinct": 0,
+        "false_merge_incompatible": 0,
+        "missing_reference": 1,
+        "open_abstentions": 2,
+        "open_references": 4,
+        "scored_decisions": 10,
+        "total": 16
+      },
+      "determinate_error_ids": [
+        "P002",
+        "P008",
+        "P012",
+        "P019",
+        "P033",
+        "P047"
+      ],
+      "reference_by_prediction": {
+        "distinct_compatible": {
+          "abstain": 0,
+          "distinct_compatible": 1,
+          "equivalent": 0,
+          "incompatible": 3
+        },
+        "equivalent": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 3
+        },
+        "incompatible": {
+          "abstain": 1,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 3
+        },
+        "missing": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 1
+        },
+        "open": {
+          "abstain": 2,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 2
+        }
+      }
+    },
+    "scoped_lexical": {
+      "counts": {
+        "abstentions": 12,
+        "correct_dispute": 1,
+        "correct_no_dispute": 2,
+        "correct_relation_on_determinate": 2,
+        "distinct_compatible": 4,
+        "eligible": 11,
+        "eligible_abstentions": 7,
+        "false_agreements": 0,
+        "false_disputes": 1,
+        "false_merge_distinct": 1,
+        "false_merge_incompatible": 0,
+        "missing_reference": 1,
+        "open_abstentions": 4,
+        "open_references": 4,
+        "scored_decisions": 4,
+        "total": 16
+      },
+      "determinate_error_ids": [
+        "P002",
+        "P033"
+      ],
+      "reference_by_prediction": {
+        "distinct_compatible": {
+          "abstain": 2,
+          "distinct_compatible": 1,
+          "equivalent": 1,
+          "incompatible": 0
+        },
+        "equivalent": {
+          "abstain": 2,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 1
+        },
+        "incompatible": {
+          "abstain": 3,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 1
+        },
+        "missing": {
+          "abstain": 1,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 0
+        },
+        "open": {
+          "abstain": 4,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 0
+        }
+      }
+    },
+    "store_exact": {
+      "counts": {
+        "abstentions": 0,
+        "correct_dispute": 4,
+        "correct_no_dispute": 0,
+        "correct_relation_on_determinate": 4,
+        "distinct_compatible": 4,
+        "eligible": 11,
+        "eligible_abstentions": 0,
+        "false_agreements": 0,
+        "false_disputes": 7,
+        "false_merge_distinct": 0,
+        "false_merge_incompatible": 0,
+        "missing_reference": 1,
+        "open_abstentions": 0,
+        "open_references": 4,
+        "scored_decisions": 11,
+        "total": 16
+      },
+      "determinate_error_ids": [
+        "P002",
+        "P008",
+        "P012",
+        "P013",
+        "P019",
+        "P033",
+        "P047"
+      ],
+      "reference_by_prediction": {
+        "distinct_compatible": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 4
+        },
+        "equivalent": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 3
+        },
+        "incompatible": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 4
+        },
+        "missing": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 1
+        },
+        "open": {
+          "abstain": 0,
+          "distinct_compatible": 0,
+          "equivalent": 0,
+          "incompatible": 4
+        }
+      }
+    }
+  },
+  "inputs_sha256": {
+    "ballot_a": "05630a30074ee685a32688d6c92d97a52642bd68ec7bebe34b96cd2e2cce7b0c",
+    "ballot_b": "2104f5324e0b8d2bb6861987bdac6e41add3c4b7b244e4a9622a88edbbec2192",
+    "claim_pairs_md": "2ba753b0a7c33fbbf29c2f115a8ba459339c4e09c7eceb1d2ab76a90cb37d67a",
+    "comparison": "2e3236d3ccd1ee4c888da11efbb01a2cec4226223c3e2491f9370a24722d99d0",
+    "manifest": "6023a8acac92d4323644273c0ea4bd35fcc31b3d1a8bdb8d3e4b2663285db51c",
+    "packet_zip": "872e0dc06021ee69fba5abb60058a273dabae085874a0bd954461b2c7a8f361e"
+  },
+  "method_sha256": "cd5315e788fd1a1afce3e50e33308a7e48c0ccd5e21b4ac69f9d650ebf733ba9",
+  "schema_version": 8,
+  "status": "exploratory fixed family holdout with AI-agent ballot agreement"
+}

@@ -1,0 +1,588 @@
+{
+  "semantic": "sentence-transformers",
+  "controls": {
+    "c1_unchanged": true,
+    "c2_zero": true,
+    "c3_shift": 0.0,
+    "c3_detail": {
+      "lexical": 0.0,
+      "semantic": 0.0
+    }
+  },
+  "main": {
+    "questions": 4,
+    "tables": {
+      "lexical/kept": {
+        "current": {
+          "n": 1,
+          "first_hit": 0.0,
+          "all_required": 0.0,
+          "group_coverage": 0.0,
+          "rr": 0.0,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 1.0,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 0.75,
+          "all_required": 0.75,
+          "group_coverage": 0.75,
+          "rr": 0.5,
+          "stale_first": null
+        }
+      },
+      "lexical/applied": {
+        "current": {
+          "n": 1,
+          "first_hit": 0.0,
+          "all_required": 0.0,
+          "group_coverage": 0.0,
+          "rr": 0.0,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 0.0,
+          "group_coverage": 0.5,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 1.0,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 0.75,
+          "all_required": 0.5,
+          "group_coverage": 0.625,
+          "rr": 0.5,
+          "stale_first": null
+        }
+      },
+      "semantic/kept": {
+        "current": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.2,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3333333333333333,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3333333333333333,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3416666666666666,
+          "stale_first": null
+        }
+      },
+      "semantic/applied": {
+        "current": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.2,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 0.0,
+          "group_coverage": 0.5,
+          "rr": 0.25,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3333333333333333,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 1.0,
+          "all_required": 0.75,
+          "group_coverage": 0.875,
+          "rr": 0.3208333333333333,
+          "stale_first": null
+        }
+      }
+    },
+    "A": {
+      "lexical": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      },
+      "semantic": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      }
+    },
+    "B": {
+      "lexical": {
+        "questions": 1,
+        "mean": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 1,
+        "same": 0
+      },
+      "semantic": {
+        "questions": 1,
+        "mean": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 1,
+        "same": 0
+      }
+    },
+    "C": {
+      "questions": 4,
+      "mean": 0.25,
+      "ci95": [
+        0.0,
+        0.75
+      ],
+      "p": 1.0,
+      "better": 1,
+      "worse": 0,
+      "same": 3
+    },
+    "C_both": {
+      "questions": 1,
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p": 1.0,
+      "better": 0,
+      "worse": 0,
+      "same": 1
+    },
+    "A_rr": {
+      "lexical": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      },
+      "semantic": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      }
+    },
+    "A_stale": {
+      "lexical": null,
+      "semantic": null
+    },
+    "sizes": {
+      "current": 1,
+      "need_old": 1,
+      "both": 1
+    }
+  },
+  "sensitivity": {
+    "questions": 4,
+    "tables": {
+      "lexical/kept": {
+        "current": {
+          "n": 1,
+          "first_hit": 0.0,
+          "all_required": 0.0,
+          "group_coverage": 0.0,
+          "rr": 0.0,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 1.0,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 0.75,
+          "all_required": 0.75,
+          "group_coverage": 0.75,
+          "rr": 0.5,
+          "stale_first": null
+        }
+      },
+      "lexical/applied": {
+        "current": {
+          "n": 1,
+          "first_hit": 0.0,
+          "all_required": 0.0,
+          "group_coverage": 0.0,
+          "rr": 0.0,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 0.0,
+          "group_coverage": 0.5,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 1.0,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 0.75,
+          "all_required": 0.5,
+          "group_coverage": 0.625,
+          "rr": 0.5,
+          "stale_first": null
+        }
+      },
+      "semantic/kept": {
+        "current": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.2,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3333333333333333,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3333333333333333,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3416666666666666,
+          "stale_first": null
+        }
+      },
+      "semantic/applied": {
+        "current": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.2,
+          "stale_first": null
+        },
+        "both": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 0.0,
+          "group_coverage": 0.5,
+          "rr": 0.25,
+          "stale_first": null
+        },
+        "latest_event": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.5,
+          "stale_first": null
+        },
+        "context": {
+          "n": 1,
+          "first_hit": 1.0,
+          "all_required": 1.0,
+          "group_coverage": 1.0,
+          "rr": 0.3333333333333333,
+          "stale_first": null
+        },
+        "all": {
+          "n": 4,
+          "first_hit": 1.0,
+          "all_required": 0.75,
+          "group_coverage": 0.875,
+          "rr": 0.3208333333333333,
+          "stale_first": null
+        }
+      }
+    },
+    "A": {
+      "lexical": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      },
+      "semantic": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      }
+    },
+    "B": {
+      "lexical": {
+        "questions": 1,
+        "mean": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 1,
+        "same": 0
+      },
+      "semantic": {
+        "questions": 1,
+        "mean": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 1,
+        "same": 0
+      }
+    },
+    "C": {
+      "questions": 4,
+      "mean": 0.25,
+      "ci95": [
+        0.0,
+        0.75
+      ],
+      "p": 1.0,
+      "better": 1,
+      "worse": 0,
+      "same": 3
+    },
+    "C_both": {
+      "questions": 1,
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p": 1.0,
+      "better": 0,
+      "worse": 0,
+      "same": 1
+    },
+    "A_rr": {
+      "lexical": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      },
+      "semantic": {
+        "questions": 1,
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "better": 0,
+        "worse": 0,
+        "same": 1
+      }
+    },
+    "A_stale": {
+      "lexical": null,
+      "semantic": null
+    },
+    "sizes": {
+      "current": 1,
+      "need_old": 1,
+      "both": 1
+    }
+  },
+  "decision": {
+    "failed_controls": [],
+    "verdict": "lexical: applying supersession, current-value questions: no clear effect; questions that need the old evidence: no clear effect; semantic: applying supersession, current-value questions: no clear effect; questions that need the old evidence: no clear effect; semantic vs lexical: no clear effect"
+  },
+  "annotation_review": "Annotations are provisional; see the selected file's review metadata for category decisions. Required-evidence groups and update relations remain partly AI-derived. Not comparable with versions 1 and 2.",
+  "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "annotations_sha256": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+  "annotations": "data/review_2026-12-13/evidence/ai_consensus_candidate.json"
+}

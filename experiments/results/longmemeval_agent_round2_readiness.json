@@ -1,0 +1,34 @@
+{
+  "status": "exploratory_agent_consensus",
+  "provenance": "AI-agent consensus candidate; not human-adjudicated ground truth",
+  "candidate_sha256": "7f5355502dd97d4f7de27fd0916e83c1e08c6b7941383630f122b752564a6efe",
+  "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "candidate_counts": {
+    "all_annotations": 70,
+    "eligible": 9,
+    "unresolved_or_excluded": 61
+  },
+  "detector_readiness": {
+    "ready": false,
+    "eligible": 9,
+    "positive": 6,
+    "negative": 3,
+    "minimums": {
+      "total": 60,
+      "positive": 20,
+      "negative": 20,
+      "families": 30,
+      "per_class_per_split": 10
+    },
+    "reasons": [
+      "eligible cohort below minimum 60",
+      "positive class below minimum 20",
+      "negative class below minimum 20",
+      "family count below minimum 30"
+    ],
+    "family_count": 9
+  },
+  "detector_action": "NO-GO: do not generate a split or tune/evaluate a detector; report descriptive retrieval only",
+  "retrieval_reports": [],
+  "retrieval_complete": true
+}
