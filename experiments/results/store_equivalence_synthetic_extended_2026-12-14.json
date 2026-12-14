@@ -1,0 +1,176 @@
+{
+  "status": "synthetic fixed-rule probe",
+  "source_sha256": "0d72bfba8be417097ec9190d8fa0ac2674bbdea72c2cffc842ce34479926cbca",
+  "summary": {
+    "total": 18,
+    "equivalent": 6,
+    "abstentions": 12,
+    "incorrect_merges": 0,
+    "missed_equivalences": 0
+  },
+  "cases": [
+    {
+      "left": "I commute for 1 hour.",
+      "right": "I commute for 60 minutes.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I exercise for two minutes.",
+      "right": "I exercise for 120 seconds.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I cook for 0.5 hours.",
+      "right": "I cook for 30 minutes.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I bought a racket yesterday.",
+      "right": "I bought shoes yesterday.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I commute for 1 hour.",
+      "right": "I commute for 90 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I commute for about 1 hour.",
+      "right": "I commute for 60 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I exercised 1 hour and rested 30 minutes.",
+      "right": "I exercised 60 minutes and rested 30 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I commute for 1 hour.",
+      "right": "I do not commute for 60 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested for 1 day.",
+      "right": "I rested for 24 hours.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested for 1.5 days.",
+      "right": "I rested for 36 hours.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I walk for 2 days.",
+      "right": "I walk for 48 hours.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "She rested for 1 day.",
+      "right": "He rested for 24 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested at home for 1 day.",
+      "right": "I rested at work for 24 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested yesterday for 1 day.",
+      "right": "I rested today for 24 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested for about 1 day.",
+      "right": "I rested for 24 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested for 1 day and 1 hour.",
+      "right": "I rested for 25 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested for -1 day.",
+      "right": "I rested for 24 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I rested for 1/2 day.",
+      "right": "I rested for 48 hours.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    }
+  ],
+  "passed": true
+}

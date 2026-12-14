@@ -1,0 +1,21 @@
+{
+  "description": "Independent authored synthetic probe. Each ID is one scenario family. All rows are held out; no optimization uses these rows.",
+  "cases": [
+    {"family":"orchid_watering","left":"I watered my orchids for 2 minutes.","right":"I watered my orchids for 120 seconds.","reference":"equivalent"},
+    {"family":"stargazing","left":"Maya watched the stars for 1.5 hours.","right":"Maya watched the stars for 90 minutes.","reference":"equivalent"},
+    {"family":"bread_rise","left":"The dough rested for 2 days.","right":"The dough rested for 48 hours.","reference":"equivalent"},
+    {"family":"bead_work","left":"Lina made beads for half an hour.","right":"Lina made beads for 30 minutes.","reference":"equivalent"},
+    {"family":"trail_cleanup","left":"I cleaned the trail for 30 minutes.","right":"I cleaned the trail for 30 minutes.","reference":"equivalent"},
+    {"family":"keyboard_lesson","left":"I practiced piano for 2 hours on Monday.","right":"I practiced piano for 120 minutes on Tuesday.","reference":"distinct_compatible"},
+    {"family":"museum_route","left":"I toured the east museum for 1 hour.","right":"I toured the west museum for 60 minutes.","reference":"distinct_compatible"},
+    {"family":"garden_helpers","left":"Ari weeded the garden for 1 hour.","right":"Bea weeded the garden for 60 minutes.","reference":"distinct_compatible"},
+    {"family":"birdwatch_sites","left":"I counted birds in the valley for 60 minutes.","right":"I counted birds by the lake for 1 hour.","reference":"distinct_compatible"},
+    {"family":"library_closing","left":"The library closed at 6 pm on Friday.","right":"The library closed at 8 pm on Friday.","reference":"incompatible"},
+    {"family":"exam_length","left":"The timed exam lasted 90 minutes today.","right":"The timed exam lasted 2 hours today.","reference":"incompatible"},
+    {"family":"single_flight","left":"Flight 42 lasted 2 hours yesterday.","right":"Flight 42 lasted 3 hours yesterday.","reference":"incompatible"},
+    {"family":"swimming_race","left":"Kai finished that race in 60 seconds.","right":"Kai finished that race in 90 seconds.","reference":"incompatible"},
+    {"family":"bus_uncertain","left":"I rode the bus for about 1 hour.","right":"I rode the bus for 60 minutes.","reference":"open"},
+    {"family":"painting_break","left":"I painted for 1 hour and rested 20 minutes.","right":"I painted for 60 minutes and rested 20 minutes.","reference":"open"},
+    {"family":"garden_approx","left":"The pump ran at least 1 hour.","right":"The pump ran for 60 minutes.","reference":"open"}
+  ]
+}

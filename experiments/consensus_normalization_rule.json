@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "status": "exploratory AI-agent normalization rule frozen before application",
+  "admission": "At least three of four independent supported, determinate complete judgments must agree after answer normalization and exact order-independent matching of evidence groups and directed typed relations. Retain the nine previously admitted cases. Preserve the original source exclusion.",
+  "answer_normalization": "Collapse whitespace. Normalize explicit valid year-month-day dates written YYYY-MM-DD or YYYY/MM/DD to YYYY-MM-DD. Normalize standalone base-10 decimal numbers, including correctly grouped thousands commas, by removing grouping commas and insignificant leading and trailing zeros. Normalize only these units immediately after a standalone number: second/sec/secs/seconds, minute/min/mins/minutes, hour/hr/hrs/hours, day/days, week/weeks, month/months, year/yr/yrs/years to their singular full names. Unit values are not converted. Case, words, signs, currency, quantities, rounding, non-ISO dates, scope and all other punctuation remain unchanged. No semantic paraphrase or number-word conversion is permitted.",
+  "group_rule": "All answer, evidence and relation fields must match together. Notes and relation rationales are excluded. An unsupported or uncertain judgment never votes for inclusion."
+}

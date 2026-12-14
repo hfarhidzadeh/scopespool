@@ -1,0 +1,316 @@
+{
+  "status": "synthetic probe; no benchmark holdout claim",
+  "plan_sha256": "c5ead8b92c598fdc529f6529bbd356a2ae2d8c2b7d77133054399815bcb81f6c",
+  "dataset_sha256": "1796330114c992444f1c31e9de30e1d5cb994539866c877f017404ecfc2d6cfa",
+  "method_sha256": "0d72bfba8be417097ec9190d8fa0ac2674bbdea72c2cffc842ce34479926cbca",
+  "summaries": {
+    "exact": {
+      "cases": 16,
+      "open_reference": 3,
+      "abstentions": 0,
+      "false_agreements": 0,
+      "false_disputes": 8,
+      "visibility_passed": 16,
+      "attribution_passed": 16
+    },
+    "duration": {
+      "cases": 16,
+      "open_reference": 3,
+      "abstentions": 12,
+      "false_agreements": 0,
+      "false_disputes": 0,
+      "visibility_passed": 16,
+      "attribution_passed": 16
+    }
+  },
+  "cases": [
+    {
+      "family": "orchid_watering",
+      "method": "exact",
+      "reference": "equivalent",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "orchid_watering",
+      "method": "duration",
+      "reference": "equivalent",
+      "prediction": "equivalent",
+      "raw_store_dispute": false,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "stargazing",
+      "method": "exact",
+      "reference": "equivalent",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "stargazing",
+      "method": "duration",
+      "reference": "equivalent",
+      "prediction": "equivalent",
+      "raw_store_dispute": false,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "bread_rise",
+      "method": "exact",
+      "reference": "equivalent",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "bread_rise",
+      "method": "duration",
+      "reference": "equivalent",
+      "prediction": "equivalent",
+      "raw_store_dispute": false,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "bead_work",
+      "method": "exact",
+      "reference": "equivalent",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "bead_work",
+      "method": "duration",
+      "reference": "equivalent",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "trail_cleanup",
+      "method": "exact",
+      "reference": "equivalent",
+      "prediction": "equivalent",
+      "raw_store_dispute": false,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "trail_cleanup",
+      "method": "duration",
+      "reference": "equivalent",
+      "prediction": "equivalent",
+      "raw_store_dispute": false,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "keyboard_lesson",
+      "method": "exact",
+      "reference": "distinct_compatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "keyboard_lesson",
+      "method": "duration",
+      "reference": "distinct_compatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "museum_route",
+      "method": "exact",
+      "reference": "distinct_compatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "museum_route",
+      "method": "duration",
+      "reference": "distinct_compatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "garden_helpers",
+      "method": "exact",
+      "reference": "distinct_compatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "garden_helpers",
+      "method": "duration",
+      "reference": "distinct_compatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "birdwatch_sites",
+      "method": "exact",
+      "reference": "distinct_compatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "birdwatch_sites",
+      "method": "duration",
+      "reference": "distinct_compatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "library_closing",
+      "method": "exact",
+      "reference": "incompatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "library_closing",
+      "method": "duration",
+      "reference": "incompatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "exam_length",
+      "method": "exact",
+      "reference": "incompatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "exam_length",
+      "method": "duration",
+      "reference": "incompatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "single_flight",
+      "method": "exact",
+      "reference": "incompatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "single_flight",
+      "method": "duration",
+      "reference": "incompatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "swimming_race",
+      "method": "exact",
+      "reference": "incompatible",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "swimming_race",
+      "method": "duration",
+      "reference": "incompatible",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "bus_uncertain",
+      "method": "exact",
+      "reference": "open",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "bus_uncertain",
+      "method": "duration",
+      "reference": "open",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "painting_break",
+      "method": "exact",
+      "reference": "open",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "painting_break",
+      "method": "duration",
+      "reference": "open",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "garden_approx",
+      "method": "exact",
+      "reference": "open",
+      "prediction": "dispute",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    },
+    {
+      "family": "garden_approx",
+      "method": "duration",
+      "reference": "open",
+      "prediction": "abstain",
+      "raw_store_dispute": true,
+      "visibility": true,
+      "attribution": true
+    }
+  ]
+}
