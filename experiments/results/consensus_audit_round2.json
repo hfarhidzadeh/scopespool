@@ -1,0 +1,45 @@
+{
+  "status": "exploratory AI-agent consensus audit",
+  "candidate_sha256": "7f5355502dd97d4f7de27fd0916e83c1e08c6b7941383630f122b752564a6efe",
+  "base_annotation_sha256": "a2b75e3795557b9aa15fe84fda8eaba2284458ba947eafc22e353698936ae2b8",
+  "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "ballot_sha256": {
+    "A": "64302a074844f9b01956df466e69f1f3887b7a7ba9c92cf9368cb207af1265a2",
+    "B": "e0fa62de5c235f44755af9b0a5ff95bf0d3f6174ec45576e4521eef6a7855aa8",
+    "C": "25bd1dfa844523296c43fe57c90bb9fdf58acdad05815ac26d4f33daa5500a6f",
+    "D": "f34f696559f9d15ca89142f4a808993f714361677f496ff8b991f1582bc5a038"
+  },
+  "candidate_rebuild_identical": true,
+  "dispositions": {
+    "newly_admitted": 5,
+    "retained_baseline": 4,
+    "unresolved": 61
+  },
+  "eligible": 9,
+  "family_count": 9,
+  "detector_readiness": {
+    "ready": false,
+    "eligible": 9,
+    "positive": 6,
+    "negative": 3,
+    "minimums": {
+      "total": 60,
+      "positive": 20,
+      "negative": 20,
+      "families": 30,
+      "per_class_per_split": 10
+    },
+    "reasons": [
+      "eligible cohort below minimum 60",
+      "positive class below minimum 20",
+      "negative class below minimum 20",
+      "family count below minimum 30"
+    ],
+    "family_count": 9
+  },
+  "limitations": [
+    "Mechanical validation and agent agreement do not establish semantic accuracy.",
+    "Four baseline cases retain two-agent agreement; five added cases meet the three-of-four rule.",
+    "The four reviews are AI-agent outputs and their errors can be correlated."
+  ]
+}
