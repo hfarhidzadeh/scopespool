@@ -1,0 +1,105 @@
+{
+  "status": "exploratory_agent_consensus",
+  "provenance": "AI-agent consensus candidate; not human-adjudicated ground truth",
+  "candidate_sha256": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+  "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "candidate_counts": {
+    "all_annotations": 70,
+    "eligible": 4,
+    "unresolved_or_excluded": 66
+  },
+  "detector_readiness": {
+    "ready": false,
+    "eligible": 4,
+    "positive": 1,
+    "negative": 3,
+    "minimums": {
+      "total": 60,
+      "positive": 20,
+      "negative": 20,
+      "families": 30,
+      "per_class_per_split": 10
+    },
+    "reasons": [
+      "eligible cohort below minimum 60",
+      "positive class below minimum 20",
+      "negative class below minimum 20"
+    ]
+  },
+  "detector_action": "NO-GO: do not generate a split or tune/evaluate a detector; report descriptive retrieval only",
+  "retrieval_reports": [
+    {
+      "semantic": "ngram",
+      "command": [
+        "/Users/hamidfarhid/Downloads/RAG/.venv/bin/python",
+        "-I",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/longmemeval_v3.py",
+        "--data",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/longmemeval_s_cleaned.json",
+        "--annotations",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/review_2026-12-13/evidence/ai_consensus_candidate.json",
+        "--semantic",
+        "ngram",
+        "--output",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/results/agent_consensus_repro_rerun_2026-12-14/v3_ngram"
+      ],
+      "command_display": "/Users/hamidfarhid/Downloads/RAG/.venv/bin/python -I /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/longmemeval_v3.py --data /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/longmemeval_s_cleaned.json --annotations /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/review_2026-12-13/evidence/ai_consensus_candidate.json --semantic ngram --output /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/results/agent_consensus_repro_rerun_2026-12-14/v3_ngram",
+      "status": "completed",
+      "output_json": "experiments/results/agent_consensus_repro_rerun_2026-12-14/v3_ngram.json",
+      "output_sha256": "6609fd5498945dcc7b34708abb628cb5a37600bf78498f5b91fee31a74c07e19",
+      "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+      "annotations_sha256": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+      "question_count": 4,
+      "controls": {
+        "c1_unchanged": true,
+        "c2_zero": true,
+        "c3_shift": 0.0,
+        "c3_detail": {
+          "lexical": 0.0,
+          "semantic": 0.0
+        }
+      },
+      "decision": {
+        "failed_controls": [],
+        "verdict": "lexical: applying supersession, current-value questions: no clear effect; questions that need the old evidence: no clear effect; semantic: applying supersession, current-value questions: no clear effect; questions that need the old evidence: no clear effect; semantic vs lexical: no clear effect"
+      }
+    },
+    {
+      "semantic": "sentence-transformers",
+      "command": [
+        "/Users/hamidfarhid/Downloads/RAG/.venv/bin/python",
+        "-I",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/longmemeval_v3.py",
+        "--data",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/longmemeval_s_cleaned.json",
+        "--annotations",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/review_2026-12-13/evidence/ai_consensus_candidate.json",
+        "--semantic",
+        "sentence-transformers",
+        "--output",
+        "/Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/results/agent_consensus_repro_rerun_2026-12-14/v3_minilm"
+      ],
+      "command_display": "/Users/hamidfarhid/Downloads/RAG/.venv/bin/python -I /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/longmemeval_v3.py --data /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/longmemeval_s_cleaned.json --annotations /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/data/review_2026-12-13/evidence/ai_consensus_candidate.json --semantic sentence-transformers --output /Users/hamidfarhid/Documents/Codex/2026-11-21/referenced-chatgpt-conversation-this-is-an/work/scopespool-agent-next/experiments/results/agent_consensus_repro_rerun_2026-12-14/v3_minilm",
+      "status": "completed",
+      "output_json": "experiments/results/agent_consensus_repro_rerun_2026-12-14/v3_minilm.json",
+      "output_sha256": "b258526a52a224a813398e33846b4443769f26a971510ad08ddcdd01b92dd37d",
+      "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+      "annotations_sha256": "f4dbaf88f6dec2b75d99490b61d2fe72c3adb689f19ac4ebc45d919256b5640b",
+      "question_count": 4,
+      "controls": {
+        "c1_unchanged": true,
+        "c2_zero": true,
+        "c3_shift": 0.0,
+        "c3_detail": {
+          "lexical": 0.0,
+          "semantic": 0.0
+        }
+      },
+      "decision": {
+        "failed_controls": [],
+        "verdict": "lexical: applying supersession, current-value questions: no clear effect; questions that need the old evidence: no clear effect; semantic: applying supersession, current-value questions: no clear effect; questions that need the old evidence: no clear effect; semantic vs lexical: no clear effect"
+      }
+    }
+  ],
+  "retrieval_complete": true
+}
