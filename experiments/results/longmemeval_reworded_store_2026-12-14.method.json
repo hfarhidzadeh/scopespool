@@ -1,0 +1,86 @@
+{
+  "development_families": [
+    "bicycles",
+    "coupon",
+    "degree",
+    "gift",
+    "job",
+    "packing",
+    "paint",
+    "playlists"
+  ],
+  "fitting_ids": [
+    "P001",
+    "P003",
+    "P006",
+    "P007",
+    "P009",
+    "P010",
+    "P011",
+    "P014",
+    "P017",
+    "P018",
+    "P020",
+    "P022",
+    "P023",
+    "P024",
+    "P025",
+    "P027",
+    "P028",
+    "P030",
+    "P032",
+    "P034",
+    "P036",
+    "P039",
+    "P040",
+    "P041",
+    "P042",
+    "P043",
+    "P045",
+    "P046",
+    "P048"
+  ],
+  "implementation_sha256": "054794186478df1491016e9c1d1c8f938eae79aea9e3c9482cb1f25da038bd85",
+  "inputs_sha256": {
+    "ballot_a": "05630a30074ee685a32688d6c92d97a52642bd68ec7bebe34b96cd2e2cce7b0c",
+    "ballot_b": "2104f5324e0b8d2bb6861987bdac6e41add3c4b7b244e4a9622a88edbbec2192",
+    "claim_pairs_md": "2ba753b0a7c33fbbf29c2f115a8ba459339c4e09c7eceb1d2ab76a90cb37d67a",
+    "comparison": "2e3236d3ccd1ee4c888da11efbb01a2cec4226223c3e2491f9370a24722d99d0",
+    "manifest": "6023a8acac92d4323644273c0ea4bd35fcc31b3d1a8bdb8d3e4b2663285db51c",
+    "packet_zip": "872e0dc06021ee69fba5abb60058a273dabae085874a0bd954461b2c7a8f361e"
+  },
+  "objective": "+1 correct (includes abstaining on open), -2 wrong, 0 abstaining on determinate",
+  "rule": "scoped lexical v1",
+  "split_sha256": "e46b06ea6cb76311fda1e70de68b484f4efb1f9a9a8a4392dd1ec6317bc1df58",
+  "threshold": 0.45,
+  "trials": [
+    {
+      "abstained_on_determinate": 21,
+      "correct": 8,
+      "threshold": 0.45,
+      "utility": 8,
+      "wrong": 0
+    },
+    {
+      "abstained_on_determinate": 23,
+      "correct": 6,
+      "threshold": 0.6,
+      "utility": 6,
+      "wrong": 0
+    },
+    {
+      "abstained_on_determinate": 24,
+      "correct": 5,
+      "threshold": 0.75,
+      "utility": 5,
+      "wrong": 0
+    },
+    {
+      "abstained_on_determinate": 24,
+      "correct": 5,
+      "threshold": 0.9,
+      "utility": 5,
+      "wrong": 0
+    }
+  ]
+}

@@ -47,10 +47,13 @@ python3 -I experiments/longmemeval_agent_reworded_disputes.py \
 ```
 
 The diagnostic reports exact-text behavior against the 44 agreeing agent
-labels, keeps open cases as abstentions, and includes sensitivity excluding
+labels, reports open references and method abstentions separately, and includes sensitivity excluding
 all flagged pairs. Equivalence labels are the comparison reference, so this
 is an oracle-style pair diagnostic, not an independent model evaluation or a
 full MemoryStore dispute experiment.
+
+The held-out MemoryStore experiment and its fresh-output reproduction commands
+are documented in [the paraphrase sensitivity report](paraphrase_sensitivity_2026-12-14.md).
 
 Focused tests:
 

@@ -20,6 +20,14 @@ MANIFEST = ROOT / "data/review_2026-12-13/paraphrase/coordinator/manifest.json"
 RELATIONS = {"equivalent", "incompatible", "distinct_compatible", "open"}
 
 
+def study_paths(data_root):
+    package = Path(data_root) / "review_2026-12-13" / "paraphrase"
+    return {"packet": package / PACKET.name, "ballot_a": package / "reviewer_a/ballot.json",
+            "ballot_b": package / "reviewer_b/ballot.json",
+            "comparison_path": package / COMPARISON.name,
+            "manifest_path": package / "coordinator/manifest.json"}
+
+
 def strict_json(path):
     def unique_pairs(items):
         out = {}
@@ -71,10 +79,13 @@ def validate_ballot(ballot, expected_ids, label):
     for case_id, item in cases.items():
         if not isinstance(item, dict) or set(item) != {"relation", "usable", "rationale", "notes"}:
             raise ValueError("{} has malformed fields in {}".format(label, case_id))
-        if not isinstance(item["relation"], str) or item["relation"] not in RELATIONS:
-            raise ValueError("{} has invalid relation in {}".format(label, case_id))
         if not isinstance(item["usable"], bool):
             raise ValueError("{} has invalid usability in {}".format(label, case_id))
+        relation = item["relation"]
+        if item["usable"] and (not isinstance(relation, str) or relation not in RELATIONS):
+            raise ValueError("{} has invalid relation in {}".format(label, case_id))
+        if not item["usable"] and relation is not None:
+            raise ValueError("{} unusable case requires a null relation in {}".format(label, case_id))
         if not isinstance(item["rationale"], str) or not item["rationale"].strip():
             raise ValueError("{} has missing rationale in {}".format(label, case_id))
         if item["notes"] is not None and not isinstance(item["notes"], str):
@@ -85,7 +96,7 @@ def compare(a, b, pairs):
     ids = list(pairs)
     validate_ballot(a, ids, "ballot A")
     validate_ballot(b, ids, "ballot B")
-    if a["reviewer"] == b["reviewer"]:
+    if a["reviewer"].strip().casefold() == b["reviewer"].strip().casefold():
         raise ValueError("ballots must have distinct reviewer identifiers")
     cases = []
     for case_id, pair in pairs.items():
@@ -246,13 +257,14 @@ def run(packet=PACKET, ballot_a=A, ballot_b=B, comparison_path=COMPARISON,
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--study-data", type=Path, default=ROOT / "data")
     parser.add_argument("--output", type=Path,
                         default=ROOT / "experiments/results/longmemeval_agent_reworded_disputes_2026-12-14.json")
     args = parser.parse_args()
     split_path = args.output.with_suffix(".split.json")
     if args.output.exists():
         parser.error("output already exists: {}".format(args.output))
-    report = run(split_path=split_path)
+    report = run(**study_paths(args.study_data), split_path=split_path)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2)
