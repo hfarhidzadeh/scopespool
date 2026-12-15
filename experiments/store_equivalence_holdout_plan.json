@@ -1,0 +1,11 @@
+{
+  "status": "Frozen before scoring; synthetic probe, not benchmark evaluation",
+  "date": "2026-12-14",
+  "dataset": "experiments/store_equivalence_holdout_cases.json",
+  "dataset_sha256": "1796330114c992444f1c31e9de30e1d5cb994539866c877f017404ecfc2d6cfa",
+  "method": "experiments/store_equivalence_synthetic.py",
+  "method_sha256": "0d72bfba8be417097ec9190d8fa0ac2674bbdea72c2cffc842ce34479926cbca",
+  "split": "16 separately authored synthetic families, all held out; no development rows",
+  "rule": "Each family contributes one independent pair. Compare casefolded whitespace-normalized exact equality against the frozen duration method. On differing texts, exact predicts a dispute. The duration method either accepts equivalence or abstains. References are manually specified synthetic cases. Count false disputes against equivalent and distinct-compatible references, false agreements against incompatible and distinct-compatible references, decisions and abstentions, open references separately; assert full viewer attribution and limited viewer isolation for each method. Execute two claims in one keyed MemoryStore and record raw store disputes independently of the selective outcome.",
+  "limitations": "Synthetic illustrative cases authored with knowledge of the method's broad scope. No independent fresh benchmark families with reviewed labels have been established. All twelve existing LongMemEval families were used for development or earlier holdout."
+}

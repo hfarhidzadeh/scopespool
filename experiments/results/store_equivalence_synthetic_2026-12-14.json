@@ -1,0 +1,79 @@
+{
+  "status": "synthetic fixed-rule probe",
+  "source_sha256": "50b2f6d4fdcc584ece1949d258f2bfaaba77c6033e428ed2b749313abd1fbec8",
+  "cases": [
+    {
+      "left": "I commute for 1 hour.",
+      "right": "I commute for 60 minutes.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I exercise for two minutes.",
+      "right": "I exercise for 120 seconds.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I cook for 0.5 hours.",
+      "right": "I cook for 30 minutes.",
+      "expected": "equivalent",
+      "prediction": "equivalent",
+      "store_open": false,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I bought a racket yesterday.",
+      "right": "I bought shoes yesterday.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I commute for 1 hour.",
+      "right": "I commute for 90 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I commute for about 1 hour.",
+      "right": "I commute for 60 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I exercised 1 hour and rested 30 minutes.",
+      "right": "I exercised 60 minutes and rested 30 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    },
+    {
+      "left": "I commute for 1 hour.",
+      "right": "I do not commute for 60 minutes.",
+      "expected": "abstain",
+      "prediction": "abstain",
+      "store_open": true,
+      "visibility": true,
+      "source_attribution": true
+    }
+  ],
+  "passed": true
+}

@@ -83,6 +83,8 @@ EverMemBench-Dynamic gives passage coordinates and SocialMemBench gives turn IDs
 
 ## December 14 agent review follow-up
 
+- A locally frozen formatting-only answer normalization admitted no additional cases. The exploratory cohort remains nine eligible and 61 unresolved, with six positives, three negatives and nine mapped families. The normalization rule was recorded before the run but was not committed before scoring. [Normalization report](consensus_normalization_2026-12-14.md)
+- A duration-equivalence prototype passed 18 synthetic pairs. A separate 16-family synthetic probe returned four correct equivalences and 12 abstentions, while exact matching produced eight false disputes. The probe cases were authored with knowledge of the method's broad scope. [Synthetic probe](store_equivalence_holdout_2026-12-14.md)
 - Two additional blinded AI-agent reviews considered 66 unresolved evidence cases under the frozen three-of-four complete-judgment rule. Five cases joined the four earlier agreements, leaving nine eligible and 61 unresolved. A conservative source-family map gives nine families; detector readiness remains below the documented cohort, class and family thresholds. These are exploratory AI judgments. [Readiness report](../experiments/results/longmemeval_agent_round2_readiness.json)
 - A held-out MemoryStore experiment used 16 paraphrase pairs and staged reporters. On 11 determinate agent-agreed references, the scoped lexical method made four decisions, two of them correct, and abstained on seven; it recognized none of three equivalent pairs. Visibility and attribution checks passed on all 16 pairs. [Methods and limitations](paraphrase_sensitivity_2026-12-14.md)
 

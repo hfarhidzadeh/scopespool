@@ -1,0 +1,52 @@
+{
+  "status": "exploratory AI-agent consensus audit",
+  "inputs_sha256": {
+    "candidate": "7f5355502dd97d4f7de27fd0916e83c1e08c6b7941383630f122b752564a6efe",
+    "family_map": "0f8b38bd9f4035210c148a621832ceccf2a49a2831e5f80ffce4562811c646ce",
+    "manifest": "fa303fc6e2ca1c21a3c0a87302fb1a8a4fb454dd053bc7eb9fff8cbf39d2055a",
+    "source_data": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "scenarios": "6900caa2d8db0d76ba707d09fe7d5a2ebd43bebdc00d209332aee1587edadc7f",
+    "previous_readiness": "bd94df7a279839d162f796cad087cf1d6b091bd47160b89655245ee5aa2897b6"
+  },
+  "candidate_reconstruction_matches": true,
+  "family_map_matches": true,
+  "gate_matches_previous_report": true,
+  "dispositions": {
+    "unresolved": 61,
+    "newly_admitted": 5,
+    "retained_baseline": 4
+  },
+  "gate": {
+    "ready": false,
+    "eligible": 9,
+    "positive": 6,
+    "negative": 3,
+    "minimums": {
+      "total": 60,
+      "positive": 20,
+      "negative": 20,
+      "families": 30,
+      "per_class_per_split": 10
+    },
+    "reasons": [
+      "eligible cohort below minimum 60",
+      "positive class below minimum 20",
+      "negative class below minimum 20",
+      "family count below minimum 30"
+    ],
+    "family_count": 9
+  },
+  "individual_shortfalls": {
+    "eligible_questions": 51,
+    "positive_questions": 14,
+    "negative_questions": 17,
+    "independent_families": 21
+  },
+  "minimum_additional_eligible_questions_lower_bound": 51,
+  "split_generated": false,
+  "limitations": [
+    "Family grouping covers shown source sessions and manually listed related scenarios; other semantic overlaps may remain.",
+    "Additional eligible AI-agent consensus is provisional; numerical readiness does not establish label correctness.",
+    "Class and family distribution must also support the per-split minima."
+  ]
+}

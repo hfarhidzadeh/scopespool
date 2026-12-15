@@ -1,0 +1,622 @@
+{
+  "baseline_sha256": "7f5355502dd97d4f7de27fd0916e83c1e08c6b7941383630f122b752564a6efe",
+  "candidate_annotations_match_baseline": true,
+  "candidate_sha256": "a51ed7575b58a842407b3000322ca802e100a92f3b0e29c4a50aef5d3a7cf520",
+  "case_audit": {
+    "01493427": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E053",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "031748ae": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 3,
+      "case_id": "E006",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "07741c44": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E015",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "07741c45": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E026",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "08e075c7": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E033",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "0977f2af": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E012",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "0ddfec37": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E010",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "0e4e4c46": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E044",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "10e09553": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 3,
+      "case_id": "E018",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "184da446": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E066",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "18bc8abd": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E040",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "1cea1afa": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E039",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "2133c1b5": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E023",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "2698e78f": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E031",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "26bdc477": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E014",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "3ba21379": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E037",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "41698283": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E021",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "42ec0761": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E011",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "45dc21b6": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E054",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "4d6b87c8": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E046",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "50635ada": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E017",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "5831f84d": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E027",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "59524333": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 3,
+      "case_id": "E047",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "5c40ec5b": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E022",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "603deb26": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E038",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "6071bd76": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 4,
+      "case_id": "E001",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "618f13b2": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E009",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "69fee5aa": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 4,
+      "case_id": "E024",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "6a1eabeb": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 3,
+      "case_id": "E064",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "6a27ffc2": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E056",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "6aeb4375": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E048",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "71315a70": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E062",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "7401057b": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 3,
+      "case_id": "E045",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "7a87bd0c": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E060",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "830ce83f": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E057",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "852ce960": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E055",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "89941a93": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 3,
+      "case_id": "E035",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "89941a94": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E013",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "8fb83627": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E063",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "9bbe84a2": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 3,
+      "case_id": "E005",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "9ea5eabc": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E008",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "a1eacc2a": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E043",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "a2f3aa27": {
+      "best_normalized_agreement": 0,
+      "best_original_answer_agreement": 0,
+      "best_structural_agreement": 0,
+      "case_id": "E025",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "affe2881": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E051",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "b01defab": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 3,
+      "case_id": "E041",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "b6019101": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E032",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "ba61f0b9": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E059",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "c4ea545c": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 4,
+      "case_id": "E004",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "c6853660": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E003",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "c7dc5443": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E030",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "cc5ded98": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E049",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "ce6d2d27": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E069",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "cf22b7bf": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E020",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "d7c942c3": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 3,
+      "case_id": "E058",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "dad224aa": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 1,
+      "case_id": "E061",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "db467c8c": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 2,
+      "case_id": "E067",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "dfde3500": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E019",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "e493bb7c": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E029",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    },
+    "e66b632c": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 3,
+      "case_id": "E002",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "ed4ddc30": {
+      "best_normalized_agreement": 2,
+      "best_original_answer_agreement": 2,
+      "best_structural_agreement": 3,
+      "case_id": "E050",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": true
+    },
+    "f9e8c073": {
+      "best_normalized_agreement": 1,
+      "best_original_answer_agreement": 1,
+      "best_structural_agreement": 2,
+      "case_id": "E034",
+      "category": "unresolved",
+      "supporting_reviewers": [],
+      "three_aligned_except_answer": false
+    }
+  },
+  "first_pair_wording_only_count": 7,
+  "first_pair_wording_only_question_ids": [
+    "031748ae",
+    "07741c44",
+    "6071bd76",
+    "69fee5aa",
+    "c4ea545c",
+    "c6853660",
+    "dfde3500"
+  ],
+  "four_ballot_structural_agreement_counts": {
+    "0": 1,
+    "1": 14,
+    "2": 32,
+    "3": 11,
+    "4": 3
+  },
+  "newly_admitted": [],
+  "normalization_rule_sha256": "f9f475ba1e1a5302f88945863c875b903c24a91e003895a06404e10ead527239",
+  "readiness": {
+    "eligible": 9,
+    "family_count": 9,
+    "minimums": {
+      "families": 30,
+      "negative": 20,
+      "per_class_per_split": 10,
+      "positive": 20,
+      "total": 60
+    },
+    "negative": 3,
+    "positive": 6,
+    "ready": false,
+    "reasons": [
+      "eligible cohort below minimum 60",
+      "positive class below minimum 20",
+      "negative class below minimum 20",
+      "family count below minimum 30"
+    ]
+  },
+  "source_base_categories_for_unresolved": {
+    "both": 5,
+    "context": 4,
+    "current": 38,
+    "exclude": 6,
+    "latest_event": 1,
+    "previous": 7
+  },
+  "status": "exploratory AI-agent formatting-only sensitivity",
+  "three_structurally_aligned_but_not_exact_answer_count": 14,
+  "three_structurally_aligned_but_not_exact_answer_question_ids": [
+    "031748ae",
+    "10e09553",
+    "59524333",
+    "6071bd76",
+    "69fee5aa",
+    "6a1eabeb",
+    "7401057b",
+    "89941a93",
+    "9bbe84a2",
+    "b01defab",
+    "c4ea545c",
+    "d7c942c3",
+    "e66b632c",
+    "ed4ddc30"
+  ],
+  "unresolved_case_count": 61
+}
