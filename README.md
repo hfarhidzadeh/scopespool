@@ -559,8 +559,9 @@ scopespool token alice --secret-file ./secret          # give this token to alic
 ```
 
 `serve --workers N --revocations ./revoked.db` runs N worker processes on one
-socket and checks a shared revocation file on every request; see
-[process workers](docs/process_workers.md). `scopespool revoke-token TOKEN
+socket and checks a shared revocation file on every request. It accepts a
+store with no embedder or with `--embedder ngram`, and refuses other embedders;
+see [process workers](docs/process_workers.md). `scopespool revoke-token TOKEN
 --secret-file ./secret --revocations ./revoked.db` revokes a token there. It
 refuses a revocation file that does not exist (pass `--create` to start one), so
 a mistyped path cannot silently drop earlier revocations. If the file goes

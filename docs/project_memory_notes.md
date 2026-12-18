@@ -1,6 +1,6 @@
 # ScopeSpool project memory notes
 
-Updated 2026-12-14. The post-split retention verification, the Stage C literature corrections, and the open human evidence decisions are recorded below.
+Updated 2026-12-17. The post-split retention verification, the Stage C literature corrections, and the open human evidence decisions are recorded below.
 
 ## Stage B and links
 
@@ -73,6 +73,7 @@ EverMemBench-Dynamic gives passage coordinates and SocialMemBench gives turn IDs
 - The approved SocialMemBench retrieval run scored 1,031 questions across 43 networks, with all four controls passing. Lexical all-required@10 was 0.14355, with genuine session links 0.15131 and permuted links 0.14064. The network bootstrap intervals did not meet the preregistered link-benefit rule. [SocialMemBench result](../experiments/results/socialmembench_retrieval_2026-11-28.json)
 - The measured store snapshot (`d8a515e7…`, before the later singleton prune fallback) passed four 4,096-memory/eight-reader retention pairs under both regular and free-threaded Python 3.14. Mixed throughput was about 11 searches/s with the regular build and 48–53 with free-threading on this host. A cached MiniLM run on that snapshot passed one pair at each size. [Free-threaded comparison](../experiments/results/private_retention_scale_py314t_4096_note.md) · [MiniLM scale](../experiments/results/private_retention_scale_minilm_py39_note.md)
 - A two-process socket prototype reached 59–61 searches/s against 18–20 with one process in a single fixed-order run at 1,024 memories/eight readers. Every response and personal count matched, and token revocation still needs a shared store before a production multiprocess server (superseded: shared SQLite revocation and spawned process workers are now built, see [process workers](process_workers.md)). [Process benchmark](../experiments/results/private_retention_socket_processes.md)
+- Process workers now also accept an exact `NGramHashEmbedder`; threaded and process servers return identical IDs and scores. Killing a worker mid-write loses only the unacknowledged write, and the client must not blindly retry because the server has no idempotency key. See the worker-failure section of [process workers](process_workers.md).
 
 ## December 3 EverMemBench follow-up
 

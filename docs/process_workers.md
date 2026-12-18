@@ -8,11 +8,17 @@ owns the socket pathname and stops the pool if a worker dies. SIGINT or SIGTERM
 stops outstanding requests and removes the socket. Worker startup does not fork
 live database connections or an initialized embedding runtime.
 
-Process mode currently requires a file-backed lexical store and the system
-clock. It refuses in-memory stores, embedders and custom claim-equivalence
-callbacks. Key-file settings, link carryover, secure-delete and reader/writer
-requirements are passed to each worker. This explicit restriction avoids
-silently changing store behavior when options cannot be safely transferred.
+Process mode currently requires a file-backed store and the system clock. The
+store may have no embedder or an exact `NGramHashEmbedder` (for example
+`--embedder ngram`). Its `dimensions`, `n` and `min_similarity` are sent to each
+worker as plain values, and each worker rebuilds its own embedder. Subclasses,
+`SentenceTransformerEmbedder`, custom embedders, in-memory stores and custom
+claim-equivalence callbacks are refused. On the same store, threaded and process
+servers return the same result IDs, order and scores
+(`tests/test_process_server_ngram.py`). Key-file settings, link carryover,
+secure-delete and reader/writer requirements are passed to each worker. This
+explicit restriction avoids silently changing store behavior when options
+cannot be safely transferred.
 
 ## Revocation contract
 
@@ -85,3 +91,11 @@ errors, file permissions, bind/activation failures, eight persistent connections
 to the two-worker server, audience filtering, CLI revocation, unaffected tokens
 and clean SIGTERM shutdown. Existing authorization and malformed/slow-client
 regressions were also run.
+
+## Worker failure
+
+`tests/test_worker_death.py` kills a one-worker pool with SIGKILL while a write is held up behind a SQLite write lock taken by the test. The client call fails instead of returning a result: the connection closes with no reply, so the stock client raises a JSON decode error (a `ValueError`, not a `RemoteError`) or a connection error. The supervisor then raises `RuntimeError("a server worker exited")` and stops the other workers, and the socket file is removed once the caller runs `server_close`. The interrupted write was not committed, so the store holds only the earlier acknowledged rows, `PRAGMA integrity_check` returns `ok`, and a restart on the same database serves normally. A write acknowledged before the kill is present after the restart.
+
+The stock client never retries, so no write is applied twice. To test the harder case, a test proxy forwards one write, lets it commit, kills the worker and drops the reply. The client then sees the same error although the row exists, and the table holds exactly one copy. A test-only wrapper that retries after restarting produces two copies, and the duplicate checker reports them, which shows the checker can fail. Clients must therefore not blindly retry writes after such an error: the outcome is unknown, and the server has no idempotency key.
+
+Revocation does not cancel a request the worker has already verified. In the test, a token is revoked through the shared revocation file while that member's write waits on the lock; the write completes when the lock is released, and the next request with the same token is refused with "authentication failed". The lost reply is simulated by the proxy, while the kill is a real SIGKILL.

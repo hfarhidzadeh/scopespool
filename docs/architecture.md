@@ -123,7 +123,8 @@ flowchart LR
 - **ProcessScopeSpoolServer** (`serve --workers N --revocations FILE`) runs
   spawned worker processes that accept from one owner-only socket, each with its
   own store connections, and checks revocation in a shared SQLite file. It needs
-  a file-backed lexical store. See [process workers](process_workers.md).
+  a file-backed store with no embedder or an exact `NGramHashEmbedder`. See
+  [process workers](process_workers.md).
 - **consolidation.py** defines what a rebuild may see: a stale memory and its
   remaining sources, nothing else. **detection.py** defines pluggable claim
   equivalence and update detection.
@@ -396,11 +397,11 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 
 | Area | Files |
 | --- | --- |
-| Store, CLI, embeddings, links | `test_store.py`, `test_cli.py`, `test_embeddings.py`, `test_link_carryover.py`, `test_lean_scan.py`, `test_store_speedups.py`, `test_prune_details.py` |
+| Store, CLI, embeddings, links | `test_store.py`, `test_cli.py`, `test_embeddings.py`, `test_link_carryover.py`, `test_lean_scan.py`, `test_store_speedups.py`, `test_prune_details.py`, `test_reference_guard.py` |
 | Private retention and read transactions | `test_per_viewer_retention.py`, `test_private_retention_races.py`, `test_shared_access_transactions.py`, `test_private_retention_scale.py`, `test_private_retention_socket.py` |
 | EverMemBench loader, control, audience test and retrieval draft | `test_evermembench.py`, `test_evermembench_audience.py`, `test_evermembench_retrieval.py` |
 | SocialMemBench loader and control | `test_socialmembench.py` |
-| Process workers, shared revocation, large keyed pruning | `test_process_server.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
+| Process workers, n-gram embedder in workers, worker death, shared revocation, large keyed pruning | `test_process_server.py`, `test_process_server_ngram.py`, `test_worker_death.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
 | Erasure and crash consistency | `test_wal_checkpoint.py`, `test_crash_consistency.py` |
 | Store-equivalence experiments (exploratory) | `test_store_equivalence_synthetic.py`, `test_store_equivalence_holdout.py`, `test_store_equivalence_robust.py` |
 | AI-agent consensus pilot tooling (exploratory; not human labels) | `test_longmemeval_agent_consensus_eval.py`, `test_longmemeval_export_consensus.py`, `test_longmemeval_adjudicate_ballots.py`, `test_longmemeval_adjudicate_paraphrases.py`, `test_longmemeval_agent_reworded_disputes.py`, `test_consensus_normalization_apply.py`, `test_readiness_audit_round2.py`, `test_reproduce_followup.py` |
@@ -409,6 +410,13 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 | Disputes, who-knows, encryption, rebuild | `test_disputes_who_knows.py`, `test_encryption_and_rebuild.py` |
 | Tokens, sessions, the server, detection | `test_auth_server.py`, `test_server_faults.py`, `test_detection.py` |
 | The audience experiments | `test_audience_side_channel.py`, `test_audience_link_paths.py`, `test_audience_utility.py`, `test_audience_noninterference.py`, `test_audience_write_outcomes.py`, `test_audience_retraction_canary.py`, `test_audience_disputes_who_knows.py`, `test_audience_access_channel.py`, `test_longmemeval_cross_user_disputes.py` |
+
+`test_lean_scan.py`, `test_store_speedups.py` and `test_prune_details.py` compare
+the store with older commits read from git history and skip when those commits
+are missing (a shallow clone or an exported tree). `test_reference_guard.py`
+fails when `CI=true` and a reference commit is missing, so CI cannot silently
+skip them; outside CI it skips. CI checks out full history (`fetch-depth: 0`).
+A new reference-commit test module must be added to the guard's `MODULES`.
 
 The experiment tests check each script's own machinery, including that an
 injected fault is detected, so a passing experiment means something.

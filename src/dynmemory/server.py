@@ -236,6 +236,11 @@ class ScopeSpoolServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServe
 def _process_worker(listener, database, options, secret, revocations, idle_timeout):
     # Spawn creates fresh SQLite connections and thread state in every worker.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+    options = dict(options)
+    ngram = options.pop("ngram_embedder", None)
+    if ngram is not None:
+        from .embeddings import NGramHashEmbedder
+        options["embedder"] = NGramHashEmbedder(**ngram)
     with MemoryStore(database, **options) as store:
         authority = TokenAuthority(secret, revocation_path=revocations)
         server = ScopeSpoolServer.__new__(ScopeSpoolServer)
@@ -266,8 +271,12 @@ class ProcessScopeSpoolServer(ScopeSpoolServer):
             raise ValueError("process workers require a shared revocation database")
         if authority._clock is not time.time:
             raise ValueError("process workers require the system token clock")
-        if store._use_uri or store.embedder is not None or store.claim_equivalence is not None:
-            raise ValueError("process workers require a file-backed lexical store")
+        from .embeddings import NGramHashEmbedder
+        embedder = store.embedder
+        if (store._use_uri or store.claim_equivalence is not None or
+                (embedder is not None and type(embedder) is not NGramHashEmbedder)):
+            raise ValueError("process workers require a file-backed lexical store "
+                             "or an exact NGramHashEmbedder")
         self.workers = workers
         self.processes = []
         self._stopping = False
@@ -276,6 +285,11 @@ class ProcessScopeSpoolServer(ScopeSpoolServer):
                              require_writer=store.require_writer,
                              secure_delete=store.secure_delete, key_path=store.key_path,
                              checkpoint_after_retraction=store.checkpoint_after_retraction)
+        if embedder is not None:
+            # Plain constructor values; each worker rebuilds its own embedder.
+            self._options["ngram_embedder"] = dict(
+                dimensions=embedder.dimensions, n=embedder.n,
+                min_similarity=embedder.min_similarity)
         super().__init__(socket_path, store, authority, idle_timeout=idle_timeout)
 
     def serve_forever(self, poll_interval=0.1):

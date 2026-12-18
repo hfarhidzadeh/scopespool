@@ -117,6 +117,27 @@ question-type and group-span tables. These are evidence retrieval results;
 they do not measure answer correctness, and the n-gram embedder only matches
 spelling.
 
+Where the -0.019 change sits, all-required@10, lexical to n-gram hybrid
+(differences are the report's table values subtracted; the report gives no
+intervals or p-values for type or span, only for cohort):
+
+| Group | Questions | Lexical | Hybrid | Change |
+| --- | ---: | ---: | ---: | --- |
+| Evidence entries 2-3 | 167 | 0.287 | 0.156 | -0.132 [-0.186, -0.078], p 0.00002 |
+| Evidence entries 4-10 | 2,034 | 0.016 | 0.007 | -0.009 [-0.014, -0.004], p 0.0005 |
+| Evidence entries 1 | 11 | 1.000 | 0.818 | -0.182 [-0.455, 0.000], p 0.5 |
+| Type F_SH | 213 | 0.180 | 0.118 | -0.062 |
+| Type F_TP | 300 | 0.132 | 0.074 | -0.058 |
+| Type P_Style | 176 | 0.074 | 0.023 | -0.051 |
+| Span single_group | 1,609 | 0.057 | 0.032 | -0.025 |
+| Span cross_group | 791 | 0.002 | 0.000 | -0.002 |
+
+The other six types (F_MH, MA_C, MA_P, MA_U, P_Skill, P_Title) have lexical
+all-required@10 of 0.015 or less, so their changes are at most 0.015 in size.
+Coverage@10 is lower under the hybrid in every type, and reciprocal rank in
+all types except MA_C (0.179 to 0.180). The cohort intervals are the report's
+paired bootstrap intervals; the type and span rows are descriptive.
+
 The main run's shuffled-topic control used lexical search. The separate
 [n-gram shuffled control](../experiments/results/evermembench_ngram_negative.json)
 also passed: all-required@10 was 0.0000 and group coverage@10 was 0.00827 over

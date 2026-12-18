@@ -1274,7 +1274,7 @@ Experiments, each with its decision rule and validation fixed before running:
   [retraction_canary_run2_superseded](../experiments/results/retraction_canary_run2_superseded/).
 
 Limits: synthetic data written alongside the code; the server has unit tests
-but no many-trial experiment; token revocations are not persisted; a backup of
+but no many-trial experiment; token revocations were not persisted when this was written (a shared revocation database has since been added, see "Later results" in section 9); a backup of
 the key file restores the pads it holds.
 
 - **Visibility:** a memory is visible if every viewer is a current member of
@@ -1394,6 +1394,42 @@ Stages, cheapest first:
     (column names, turn-ID suffixes that are not indices, three anchors that
     name the wrong speaker or session). No retrieval experiment is
     pre-registered. See [SocialMemBench](socialmembench.md).
+  - **MiniLM audience test (2026-12):** the same rules with hybrid search
+    over `all-MiniLM-L6-v2` (min_similarity 0.3). Group boundaries held in
+    all 791 questions (rule 2 power 359 of 791, 45.4%; rules 3 and 4 in 791
+    of 791). The planted leak failed rule 3 in 791 and rule 4 in 693.
+    Limits: the asker is staged, membership is inferred from who posted and
+    is not dated. [Result](../experiments/results/evermembench_audience_minilm.md) ·
+    [fault run](../experiments/results/evermembench_audience_minilm_fault.md)
+  - **EverMemBench retrieval run (2026-12):** 2,212 of 2,400 questions were
+    eligible; controls passed. N-gram hybrid against lexical changed
+    all-required@10 by -0.019 (95% interval -0.026 to -0.013), classified as
+    harm; links changed it by +0.001 (-0.002 to +0.004), no clear effect.
+    Limits: evidence retrieval only, not answer correctness; the n-gram
+    embedder matches spelling, not meaning. See
+    [EverMemBench](evermembench.md#retrieval-experiment) ·
+    [report](../experiments/results/evermembench_retrieval.md)
+  - **SocialMemBench retrieval and departed-member check (2026-12; runs dated
+    2026-11-28):** over 1,031 questions in 43 networks, lexical
+    all-required@10 was 0.144, 0.151 with within-session links and 0.141 with
+    permuted links. The link change was +0.0078 (interval -0.0020 to +0.0174):
+    no clear link benefit. In the ten Q9 questions, a departed member lost
+    direct and search access to both cited turns in all ten, and the
+    `keep_access` fault was detected. Limits: synthetic data; the departure
+    is staged at the final roster boundary, not recorded in the release.
+    See [SocialMemBench](socialmembench.md#question-text-retrieval) ·
+    [retrieval](../experiments/results/socialmembench_retrieval_2026-11-28.json) ·
+    [departed](../experiments/results/socialmembench_departed_2026-11-28.json) ·
+    [fault](../experiments/results/socialmembench_departed_fault_2026-11-28.json)
+  - **Exploratory AI-agent ballot pilot (2026-12-14):** two AI-agent ballots
+    covered 48 paraphrase pairs from 12 source families; relation labels
+    matched on 44 of 48 and ten pairs are flagged. A separate readiness check
+    found four determinate questions in the agent consensus candidate, below
+    the gate of 60 questions, 20 positives and 20 negatives, so no split was
+    made. This is not human review and gives no labels or ground truth. The
+    human review is still pending. See
+    [readiness](agent_consensus_readiness_2026-12-14.md) ·
+    [ballot comparison](paraphrase_agent_comparison.md)
   - **GroupMemBench** publishes the question, answer, asker ID and question ID
     for each item. The authors use a GPT-5 judge to score answers. Reproducing
     message-level evidence recall would require the supporting message IDs
@@ -1407,6 +1443,32 @@ Stages, cheapest first:
     [SocialMemBench licences](https://github.com/Qunlexie/SocialMemBench#license) ·
     [EverMemBench-Dynamic data](https://huggingface.co/datasets/EverMind-AI/EverMemBench-Dynamic) ·
     [EverMemBench code](https://github.com/EverMind-AI/EverMemBench)
+- **Later results (2026-12), server, erasure and H1:**
+  - **Process workers and shared revocation:** `serve --workers 2` with a
+    shared revocation database. In one fixed-order run on a 1,024-memory
+    fixture, a revoked token was rejected on 16 later requests in every arm,
+    and two workers reached 72.40 against 25.30 searches/s (silent mode).
+    Limits: one repetition on a shared host; a directional speed comparison
+    only; an operation admitted before a revocation may finish. See
+    [Process workers](process_workers.md).
+  - **Physical erasure with a WAL checkpoint:** the default scan left the
+    canary in the `-wal` file after retraction for the unkeyed WAL arm. With
+    the optional `checkpoint_after_retraction=True`, no scanned file held the
+    canary in any arm. Limits: the checkpoint is best effort (reports busy if
+    another connection holds a snapshot, covered in a test, not in the run);
+    only exact plaintext bytes were scanned. [Default scan](../experiments/results/physical_erasure.md) ·
+    [with checkpoint](../experiments/results/physical_erasure_checkpoint.md)
+  - **Crash atomicity limit:** in WAL mode with a key file, a kill during the
+    commit of a retraction left the text retracted but the pads in place in 1
+    of 12 and 1 of 40 attempts; it never did in rollback-journal mode. A fix
+    has not been chosen. See [crash test](../tests/test_crash_consistency.py)
+    and the README section "Encryption at rest".
+  - **H1 rerun on Python 3.9.6:** against the committed default report, 0 of
+    86 non-float leaves differ, the largest float difference is 5.3e-15
+    (limit 1e-12) and the Markdown is byte-identical; the recorded rule
+    passes. The H1 outcome is not reinterpreted. See
+    [comparison](../experiments/results/audience_utility_py39_comparison.md) ·
+    [decision](h1_report_decision.md)
 - **Stage D: needs LLM consolidation.** H5 on real derivations, and H6.
 
 Reporting:
