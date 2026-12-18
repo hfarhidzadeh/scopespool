@@ -23,6 +23,15 @@ trusted CLI can revoke with `revoke-token TOKEN --secret-file SECRET
 without this option retains its existing instance-local revocation behavior.
 Process workers require the shared database.
 
+After construction the database is only ever opened in read-write mode without
+creation. If the file is deleted or becomes unreadable, verification refuses
+every token with a "revocation database unavailable" storage error (the
+remote API answers "internal error", not "authentication failed") and revoking
+raises; no replacement file is created. `TokenAuthority(..., create=False)`
+refuses a missing file at construction. `revoke-token` refuses a missing file
+by default, so a mistyped or rotated path cannot silently drop earlier
+revocations; pass `--create` to start a new database deliberately.
+
 The database stores HMAC-derived identifiers of signed nonces, namespaced by
 the authority secret. It stores neither raw tokens nor member text. Alternate
 base64 encodings of the same signed token do not bypass revocation. Entries

@@ -439,7 +439,21 @@ class MemoryStore:
         secure_delete: bool = True,
         key_path: Optional[Union[str, Path]] = None,
         claim_equivalence: Optional[Callable[[str, str], bool]] = None,
+        checkpoint_after_retraction: bool = False,
     ) -> None:
+        """Open or create a store.
+
+        ``checkpoint_after_retraction`` (default False): after a retraction has
+        committed, run ``PRAGMA wal_checkpoint(TRUNCATE)`` on a fresh
+        connection, only if the database is in WAL mode, so the retracted
+        text does not stay readable in the ``-wal`` file. Best effort: if
+        another connection holds the WAL the checkpoint is skipped or partial,
+        the retraction still succeeds, and the outcome is left in
+        ``last_checkpoint`` (None, or a dict with ``busy``, ``log_frames``,
+        ``checkpointed_frames``); a busy result is not retried.
+        """
+        self.checkpoint_after_retraction = bool(checkpoint_after_retraction)
+        self.last_checkpoint: Optional[dict] = None
         self.embedder = embedder
         self.require_viewers = require_viewers
         self.require_writer = require_writer
@@ -1251,6 +1265,28 @@ class MemoryStore:
                         "DELETE FROM keys.pads WHERE id = ? OR id LIKE ?",
                         ("m:" + memory_id, "v:" + memory_id + ":%"),
                     )
+        if self.checkpoint_after_retraction:
+            try:
+                self._checkpoint_wal()
+            except sqlite3.Error as error:
+                self.last_checkpoint = {"busy": True, "error": str(error)}
+
+    def _checkpoint_wal(self) -> None:
+        """Best-effort WAL truncation after a committed retraction."""
+        self.last_checkpoint = None
+        if self._use_uri:
+            return
+        with closing(
+            sqlite3.connect(self.db_path, timeout=0.1, isolation_level=None)
+        ) as connection:
+            if str(connection.execute("PRAGMA journal_mode").fetchone()[0]).lower() != "wal":
+                return
+            busy, log, done = connection.execute(
+                "PRAGMA wal_checkpoint(TRUNCATE)"
+            ).fetchone()
+            self.last_checkpoint = {
+                "busy": bool(busy), "log_frames": log, "checkpointed_frames": done,
+            }
 
     def stale_memories(self, *, limit: int = 100) -> list[Memory]:
         """Administrative queue of derivations that need rebuilding.

@@ -25,7 +25,7 @@ def scan(path):
     }
 
 
-def trial(mode, keyed):
+def trial(mode, keyed, checkpoint=False):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "store.sqlite3"
         key = Path(directory) / "store.keys" if keyed else None
@@ -33,7 +33,8 @@ def trial(mode, keyed):
         with closing(sqlite3.connect(path)) as keeper:
             keeper.execute("PRAGMA journal_mode = {}".format(mode))
             keeper.execute("PRAGMA wal_autocheckpoint = 0")
-            with MemoryStore(path, key_path=key) as store:
+            options = {"checkpoint_after_retraction": True} if checkpoint else {}
+            with MemoryStore(path, key_path=key, **options) as store:
                 if mode == "WAL":
                     keeper.execute("BEGIN")
                     keeper.execute("SELECT count(*) FROM memories").fetchone()
@@ -62,6 +63,7 @@ def trial(mode, keyed):
                 finally:
                     store._transaction = original_transaction
                 after = scan(path)
+                last_checkpoint = store.last_checkpoint
                 old_message = store.get_message(message.id)
                 old_memory = store.get_memory(memory.id)
                 readable_after = (
@@ -75,7 +77,8 @@ def trial(mode, keyed):
             suffix or "database" for suffix, result in after.items()
             if result["contains_canary"]
         ]
-        return {"journal_mode": mode, "keyed": keyed, "before": before,
+        extra = {"last_checkpoint": last_checkpoint} if checkpoint else {}
+        return {**extra, "journal_mode": mode, "keyed": keyed, "before": before,
                 "during_retraction": during[-1], "after_retraction": after,
                 "after_checkpoint": after_checkpoint,
                 "readable_before": readable_before, "readable_after": readable_after,
@@ -86,13 +89,17 @@ def trial(mode, keyed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--checkpoint-after-retraction", action="store_true",
+                        help="open stores with checkpoint_after_retraction=True")
     args = parser.parse_args()
     store_source = Path(__file__).resolve().parents[1] / "src/dynmemory/store.py"
     report = {"canary": CANARY, "python": platform.python_version(),
               "sqlite": sqlite3.sqlite_version,
               "store_sha256": hashlib.sha256(store_source.read_bytes()).hexdigest(),
-              "trials": [trial(mode, keyed)
+              "trials": [trial(mode, keyed, args.checkpoint_after_retraction)
                          for mode in ("WAL", "PERSIST") for keyed in (False, True)]}
+    if args.checkpoint_after_retraction:
+        report["checkpoint_after_retraction"] = True
     report["api_control_passed"] = all(
         row["readable_before"] and not row["readable_after"]
         for row in report["trials"]

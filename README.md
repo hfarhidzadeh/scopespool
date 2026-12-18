@@ -403,7 +403,12 @@ retraction experiment the raw database file held a retracted word in 0 of 500
 trials, against 495 of 500 without it. Copies of the file made earlier,
 backups, rollback journals, WAL files and the filesystem's own remnants are not covered. A
 [physical-file scan](experiments/results/physical_erasure.md) found a retracted
-plaintext canary in the live WAL until a truncate checkpoint. When
+plaintext canary in the live WAL until a truncate checkpoint.
+`MemoryStore(..., checkpoint_after_retraction=True)` runs that checkpoint after
+each retraction (off by default). It is best effort: if another connection holds
+the WAL the checkpoint is skipped or partial, the retraction still succeeds, and
+`store.last_checkpoint` says so. With the option on, the scan found the canary in
+no scanned file ([report](experiments/results/physical_erasure_checkpoint.md)). When
 deriving from another memory, the caller must carry forward its complete raw
 source-message list and preserve the parent's channel restrictions; the store
 does not track parent-memory dependencies or verify that source text supports
@@ -522,6 +527,14 @@ plain text until they are rewritten. Standard library only. In the retraction
 experiment no copy made before a retraction yielded retracted text with the key
 file (500 of 500 trials); without destroying the pads, every copy did.
 
+Keep a keyed store in SQLite's default rollback-journal mode. In WAL mode a
+transaction that spans the main database and the attached key file is atomic
+for each file but not for both, and a crash test
+([`tests/test_crash_consistency.py`](tests/test_crash_consistency.py)) that killed
+the process during a retraction's commit left the text retracted but the pads in
+place in 1 of 12 and 1 of 40 attempts. It never did so in rollback-journal mode.
+A fix has not been chosen yet.
+
 ### Authentication and the local server
 
 `dynmemory.auth.TokenAuthority(secret)` issues tokens signed with HMAC-SHA256
@@ -544,6 +557,14 @@ scopespool new-secret ./secret                         # 32 random bytes, mode 0
 scopespool --db team.sqlite3 serve --socket ./scopespool.sock --secret-file ./secret
 scopespool token alice --secret-file ./secret          # give this token to alice
 ```
+
+`serve --workers N --revocations ./revoked.db` runs N worker processes on one
+socket and checks a shared revocation file on every request; see
+[process workers](docs/process_workers.md). `scopespool revoke-token TOKEN
+--secret-file ./secret --revocations ./revoked.db` revokes a token there. It
+refuses a revocation file that does not exist (pass `--create` to start one), so
+a mistyped path cannot silently drop earlier revocations. If the file goes
+missing while the server runs, every request is refused with "internal error".
 
 ### Equivalence and update detection
 

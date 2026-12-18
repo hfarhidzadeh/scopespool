@@ -274,7 +274,8 @@ class ProcessScopeSpoolServer(ScopeSpoolServer):
         self._options = dict(link_carryover=store.link_carryover,
                              require_viewers=store.require_viewers,
                              require_writer=store.require_writer,
-                             secure_delete=store.secure_delete, key_path=store.key_path)
+                             secure_delete=store.secure_delete, key_path=store.key_path,
+                             checkpoint_after_retraction=store.checkpoint_after_retraction)
         super().__init__(socket_path, store, authority, idle_timeout=idle_timeout)
 
     def serve_forever(self, poll_interval=0.1):

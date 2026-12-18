@@ -231,7 +231,8 @@ the loader and control, and each copy failed at least one test.
 - **The control tests the loader, not retrieval.** A token-only canary
   checks that the evidence keys are stored, retrievable and mapped back
   correctly. It says nothing about whether question text ranks the
-  evidence. No retrieval experiment has been pre-registered.
+  evidence. The [question text retrieval run](#question-text-retrieval) below
+  covers that, under a rule approved before the run.
 - **Some excerpts are weak evidence on their own.**
   - 792 excerpts are the whole message, and some are a single word or emoji.
     For example, the excerpt `in` is a substring of 184 turns of its network.
@@ -267,7 +268,9 @@ stages the withdrawal at the final roster boundary. This tests channel
 authorization on the released text.
 
 The [retrieval preregistration](socialmembench_retrieval_preregistration.md)
-was approved on November 28 before question text ranking was measured.
+was approved by the project owner on November 28, 2026, before question text
+ranking was measured. The file's own title still says "proposal". It is left
+unchanged because its hash is recorded in the run report.
 
 ## Question text retrieval
 

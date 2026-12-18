@@ -24,6 +24,7 @@ import secrets
 import sqlite3
 import stat
 import time
+import urllib.request
 from contextlib import closing
 from dataclasses import dataclass
 from typing import Callable, Iterable
@@ -33,6 +34,15 @@ from .store import AudienceReader, ChannelWriter, MemoryStore
 
 class AuthenticationError(ValueError):
     """A token was malformed, forged, expired or revoked."""
+
+
+class RevocationUnavailableError(sqlite3.DatabaseError):
+    """The revocation database is missing or unreadable; tokens are refused.
+
+    A storage failure, not a verdict on the token: the server answers
+    "internal error" rather than "authentication failed", so a client does not
+    discard a valid token because the server's revocation file is broken.
+    """
 
 
 def _encode(data: bytes) -> str:
@@ -49,7 +59,7 @@ class TokenAuthority:
     MIN_SECRET_BYTES = 32
 
     def __init__(self, secret: bytes, *, clock: Callable[[], float] = time.time,
-                 revocation_path=None) -> None:
+                 revocation_path=None, create: bool = True) -> None:
         if not isinstance(secret, (bytes, bytearray)) or len(secret) < self.MIN_SECRET_BYTES:
             raise ValueError(
                 "secret must be at least {} random bytes".format(self.MIN_SECRET_BYTES)
@@ -59,16 +69,30 @@ class TokenAuthority:
         self._revoked: set = set()
         self.revocation_path = str(revocation_path) if revocation_path is not None else None
         if self.revocation_path is not None:
-            descriptor = os.open(self.revocation_path, os.O_CREAT | os.O_RDWR |
-                                 getattr(os, "O_NOFOLLOW", 0), 0o600)
+            flags = os.O_RDWR | getattr(os, "O_NOFOLLOW", 0) | (os.O_CREAT if create else 0)
+            try:
+                descriptor = os.open(self.revocation_path, flags, 0o600)
+            except FileNotFoundError:
+                raise RevocationUnavailableError(
+                    "revocation database {} does not exist (not created)".format(self.revocation_path)
+                ) from None
             try:
                 mode = os.fstat(descriptor).st_mode
                 if not stat.S_ISREG(mode) or stat.S_IMODE(mode) != 0o600:
                     raise ValueError("revocation database must be a regular owner-only (0600) file")
             finally:
                 os.close(descriptor)
-            with closing(sqlite3.connect(self.revocation_path)) as connection, connection:
+            with closing(self._connect()) as connection, connection:
                 connection.execute("CREATE TABLE IF NOT EXISTS revoked_tokens (digest TEXT PRIMARY KEY)")
+
+    def _connect(self) -> sqlite3.Connection:
+        """Open the existing revocation database; never create a file."""
+        uri = "file:" + urllib.request.pathname2url(os.path.abspath(self.revocation_path)) + "?mode=rw"
+        try:
+            return sqlite3.connect(uri, uri=True)
+        except sqlite3.Error as error:
+            raise RevocationUnavailableError(
+                "revocation database unavailable: {}".format(error)) from None
 
     def _revocation_key(self, claims: dict) -> str:
         # Key the signed nonce, not its textual token encoding (base64 aliases
@@ -78,9 +102,13 @@ class TokenAuthority:
     def _is_revoked(self, claims: dict) -> bool:
         if self.revocation_path is None:
             return claims.get("n") in self._revoked
-        with closing(sqlite3.connect(self.revocation_path)) as connection:
-            return connection.execute("SELECT 1 FROM revoked_tokens WHERE digest=?",
-                                      (self._revocation_key(claims),)).fetchone() is not None
+        with closing(self._connect()) as connection:
+            try:
+                return connection.execute("SELECT 1 FROM revoked_tokens WHERE digest=?",
+                                          (self._revocation_key(claims),)).fetchone() is not None
+            except sqlite3.Error as error:
+                raise RevocationUnavailableError(
+                    "revocation database unavailable: {}".format(error)) from None
 
     @staticmethod
     def generate_secret() -> bytes:
@@ -136,9 +164,13 @@ class TokenAuthority:
         if self.revocation_path is None:
             self._revoked.add(claims.get("n"))
         else:
-            with closing(sqlite3.connect(self.revocation_path)) as connection, connection:
-                connection.execute("INSERT OR IGNORE INTO revoked_tokens VALUES (?)",
-                                   (self._revocation_key(claims),))
+            with closing(self._connect()) as connection, connection:
+                try:
+                    connection.execute("INSERT OR IGNORE INTO revoked_tokens VALUES (?)",
+                                       (self._revocation_key(claims),))
+                except sqlite3.Error as error:
+                    raise RevocationUnavailableError(
+                        "revocation database unavailable: {}".format(error)) from None
 
 
 @dataclass(frozen=True)

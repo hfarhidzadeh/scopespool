@@ -31,8 +31,10 @@ embedders).
 
 The store holds typed memories, links between them, optional embeddings, and,
 for shared use, channels, members, admins, delegations and source messages.
-There is no server, no background process and no language model: every
-decision about visibility, replacement and deletion is deterministic code.
+The store itself is a library: it runs no background process and calls no
+language model, so every decision about visibility, replacement and deletion
+is deterministic code. An optional local server (`serve`) puts it behind an
+authenticated Unix socket.
 
 ## Repository layout
 
@@ -47,7 +49,8 @@ src/dynmemory/
   consolidation.py  Consolidator protocol, ExtractiveConsolidator (rebuilds)
   detection.py    claim equivalence and update-detection interfaces, baselines
   auth.py         TokenAuthority (signed member tokens), sessions
-  server.py       ScopeSpoolServer and ScopeSpoolClient over a Unix socket
+  server.py       ScopeSpoolServer and ScopeSpoolClient over a Unix socket;
+                  ProcessScopeSpoolServer (spawned worker processes)
   evaluation.py   labelled evaluation sets, retrieval and pruning reports,
                   negative controls
   longmemeval.py  converts LongMemEval questions into evaluation sets
@@ -117,6 +120,10 @@ flowchart LR
   get an error reply rather than an internal error or a dropped thread: text
   arguments must be strings without NUL characters, deeply nested JSON is
   refused as invalid, and a client that hangs up or resets is let go.
+- **ProcessScopeSpoolServer** (`serve --workers N --revocations FILE`) runs
+  spawned worker processes that accept from one owner-only socket, each with its
+  own store connections, and checks revocation in a shared SQLite file. It needs
+  a file-backed lexical store. See [process workers](process_workers.md).
 - **consolidation.py** defines what a rebuild may see: a stale memory and its
   remaining sources, nothing else. **detection.py** defines pluggable claim
   equivalence and update detection.
@@ -368,6 +375,13 @@ a Markdown and JSON report to `experiments/results/`.
 | `evermembench_audience.py` | Do group boundaries hold on EverMemBench's multi-group histories (FULL vs VISIBLE noninterference, with a power control and a leak fault)? |
 | `evermembench_retrieval.py` | Draft, not run: do hybrid search and links change cited-evidence retrieval on EverMemBench? |
 | `socialmembench_control.py` | Does the SocialMemBench loader key every evidence anchor to the right turn (canary control)? |
+| `socialmembench_departed.py` | Does a departed member lose access to the turns cited by the departed-member questions? |
+| `socialmembench_retrieval.py` | Do within-session links change question-text retrieval (approved rule, one recorded run)? |
+| `private_retention_socket_processes.py` | Does a multi-process socket server keep responses and personal counts identical? |
+| `profile_concurrent_search.py` | Where does concurrent search time go in one process? |
+| `physical_erasure.py` | Do retracted bytes remain in the database, WAL or journal files? |
+| `store_equivalence_synthetic.py`, `store_equivalence_holdout_run.py`, `store_equivalence_robust.py` | Exploratory: can a candidate store-level equivalence rule be checked on synthetic and held-out cases? |
+| `longmemeval_agent_consensus_eval.py`, `longmemeval_export_consensus.py`, `longmemeval_round2_consensus.py`, `consensus_audit_round2.py`, `consensus_normalization_apply.py`, `readiness_audit_round2.py` | Exploratory AI-agent pilot tooling: summarise and audit AI-agent ballots on update labels. These are not human review or labels. |
 
 Results from single-user LongMemEval runs are marked provisional until the
 [label review](longmemeval_label_review.md) findings are resolved.
@@ -386,6 +400,10 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 | Private retention and read transactions | `test_per_viewer_retention.py`, `test_private_retention_races.py`, `test_shared_access_transactions.py`, `test_private_retention_scale.py`, `test_private_retention_socket.py` |
 | EverMemBench loader, control, audience test and retrieval draft | `test_evermembench.py`, `test_evermembench_audience.py`, `test_evermembench_retrieval.py` |
 | SocialMemBench loader and control | `test_socialmembench.py` |
+| Process workers, shared revocation, large keyed pruning | `test_process_server.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
+| Erasure and crash consistency | `test_wal_checkpoint.py`, `test_crash_consistency.py` |
+| Store-equivalence experiments (exploratory) | `test_store_equivalence_synthetic.py`, `test_store_equivalence_holdout.py`, `test_store_equivalence_robust.py` |
+| AI-agent consensus pilot tooling (exploratory; not human labels) | `test_longmemeval_agent_consensus_eval.py`, `test_longmemeval_export_consensus.py`, `test_longmemeval_adjudicate_ballots.py`, `test_longmemeval_adjudicate_paraphrases.py`, `test_longmemeval_agent_reworded_disputes.py`, `test_consensus_normalization_apply.py`, `test_readiness_audit_round2.py`, `test_reproduce_followup.py` |
 | Evaluation harness and conversion | `test_eval.py`, `test_longmemeval.py`, `test_longmemeval_v3.py`, `test_longmemeval_v3_experiment.py`, `test_longmemeval_detector_baselines.py`, `test_experiment_statistics.py`, `test_update_detection.py` |
 | Channels, viewers, writers, sources | `test_audience.py`, `test_claim_resolution.py` |
 | Disputes, who-knows, encryption, rebuild | `test_disputes_who_knows.py`, `test_encryption_and_rebuild.py` |
@@ -423,7 +441,17 @@ injected fault is detected, so a passing experiment means something.
   database cannot be read for retracted rows. With `secure_delete`, the main
   file keeps no deleted bytes in the checked experiments, while a
   [physical-file scan](../experiments/results/physical_erasure.md) found the
-  old plaintext in a live WAL until a truncate checkpoint.
-- Persistent token revocation (revocations live in the authority instance)
-  and authentication for the CLI, which stays an administrative tool.
+  old plaintext in a live WAL until a truncate checkpoint;
+  `checkpoint_after_retraction=True` (off by default) runs that checkpoint after
+  each retraction, best effort.
+- Crash atomicity of keyed retraction in WAL mode. A retraction spans the main
+  database and the attached key file; in WAL mode SQLite commits them
+  separately, and `tests/test_crash_consistency.py` saw a kill during commit
+  leave the text retracted but the pads in place. Rollback-journal mode, the
+  default, held at every kill point.
+- Authentication for the CLI, which stays an administrative tool. Persistent
+  token revocation is built: with `revocation_path` (`serve --revocations`) the
+  authority checks a shared SQLite table on every request, and the trusted
+  `revoke-token` command writes to it. Without that option, revocation stays
+  in the authority instance. See [process workers](process_workers.md).
 - Semantic conflict detection across different keys.

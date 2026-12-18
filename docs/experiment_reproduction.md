@@ -38,7 +38,10 @@ python -I experiments/audience_utility.py --hard --output "$results_dir/audience
 ```
 
 Compare with the [default report](../experiments/results/audience_utility.md)
-and the [hard report](../experiments/results/audience_utility_hard.md).
+and the [hard report](../experiments/results/audience_utility_hard.md). A
+Python 3.9 rerun of the default workload matched the committed report under the
+rule in [the H1 report decision](h1_report_decision.md)
+([comparison](../experiments/results/audience_utility_py39_comparison.md)).
 
 The private retention regression tests include 500 paired trials that compare
 shared pruning and observer outputs while checking that the tracking reader
@@ -123,6 +126,23 @@ The EverMemBench canary control and audience test need the pinned data files; se
 [EverMemBench](evermembench.md) for the download, hashes and commands. The
 SocialMemBench loader control likewise needs its pinned files; see
 [SocialMemBench](socialmembench.md).
+
+The physical-erasure scan has an arm with the WAL checkpoint after retraction
+turned on; the default run is unchanged:
+
+```bash
+results_dir="$(mktemp -d)"
+python -I experiments/physical_erasure.py --output "$results_dir/physical_erasure.json"
+python -I experiments/physical_erasure.py --checkpoint-after-retraction \
+  --output "$results_dir/physical_erasure_checkpoint.json"
+python -m unittest tests.test_wal_checkpoint tests.test_crash_consistency
+```
+
+Compare with the [default scan](../experiments/results/physical_erasure.md) and
+the [checkpoint scan](../experiments/results/physical_erasure_checkpoint.md).
+`CRASH_RACY_TRIES=40` raises the number of kills aimed inside a commit in the
+crash test; mixed states in WAL mode are reported, not failed, because they
+are probabilistic.
 
 ## LongMemEval v3 and detector baselines
 

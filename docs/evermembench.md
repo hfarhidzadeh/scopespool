@@ -130,6 +130,10 @@ results whose input or source hashes do not match the current run. A topic's
 work is saved only after that topic finishes; an interruption can still lose
 its unfinished work. Full runs can take several hours on a loaded machine.
 
+A follow-up with a semantic embedder (all-MiniLM-L6-v2) is drafted in
+[the MiniLM pre-registration](evermembench_minilm_retrieval_preregistration.md).
+It awaits the project owner's approval and has not been run.
+
 ## Audience test
 
 `experiments/evermembench_audience.py` asks whether group boundaries hold on

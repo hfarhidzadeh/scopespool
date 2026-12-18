@@ -202,3 +202,13 @@ informal comparison it saved about 0.4 ms per call but search p95 was worse on
 a loaded machine, so the client still opens a connection per call.
 An earlier socket run at two sizes without a fixed gate is kept in
 `experiments/results/private_retention_socket_run1_superseded/`.
+
+## December scale, runtime and erasure results
+
+These runs use the store snapshot `d8a515e7…` unless noted, on one host with synthetic fixtures. They are local measurements, not guarantees.
+
+- [MiniLM scale](../experiments/results/private_retention_scale_minilm_py39.md): one pair per size (256/2, 1,024/4, 4,096/8 memories/readers), Python 3.9.6, hybrid search. All three pairs passed the correctness, availability and private-retention gate. At 4,096/8, mixed throughput was 2.99 silent and 2.21 private searches/s, and one pair missed the mixed p95 and throughput flags. One pair per size is a timing sample only. [Note](../experiments/results/private_retention_scale_minilm_py39_note.md)
+- [Free-threaded Python 3.14.10 at 4,096/8](../experiments/results/private_retention_scale_py314t_4096.md): four pairs passed the gate. Median mixed throughput was 53.22 silent and 48.30 private searches/s; 3 of 4 pairs missed a provisional timing flag.
+- [Matched regular Python 3.14.8](../experiments/results/private_retention_scale_py314_matched_4096.md): four pairs passed the gate, at 10.62 silent and 10.72 private searches/s; 3 of 4 pairs missed a flag. The free-threaded run handled about five times as many searches per second, but the two builds differ in patch version as well as GIL mode ([note](../experiments/results/private_retention_scale_py314t_4096_note.md)).
+- [Search profile](../experiments/results/private_retention_search_profile_py39_2026-12-13.md): at 4,096 memories, lexical scoring took about 56.6% of the one-reader wall time. With eight readers, the first reader spent 27.866 s in SQLite `fetchall`, which includes scheduling waits. The profile is a single-process observation, not a causal split.
+- [Physical erasure scan](../experiments/results/physical_erasure.md): the API stopped returning the retracted canary in every arm, and `secure_delete` covered the main file. In the unkeyed WAL arm the canary stayed in the live WAL until a truncate checkpoint. The keyed arm showed no plaintext in scanned files. It does not test old key-file backups or unrelated copies.

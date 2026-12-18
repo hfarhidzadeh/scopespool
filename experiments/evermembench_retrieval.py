@@ -72,7 +72,9 @@ import platform
 import re
 import sys
 import tempfile
+import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,6 +93,16 @@ SHUFFLE_COVERAGE = 0.10
 FAMILY_ALPHA = 0.05
 SMOKE_QUESTIONS = 40
 DRAFT_DATE = "2026-11-26"
+MINILM_DRAFT_DATE = "2026-12-17"
+MINILM_PACKAGES = ("sentence-transformers", "transformers", "torch", "numpy")
+# Rule for ``--embedder minilm``, a DRAFT (docs/evermembench_minilm_retrieval_preregistration.md)
+# that needs the owner's approval before any recorded run. The default (n-gram) rule is the
+# module docstring and is unchanged. Differences, MiniLM only: an extra configuration "ngram"
+# (n-gram hybrid, links off) so that the two hybrids are paired in one run; readings
+# A (hybrid minus lexical), C (hybrid with links minus hybrid) and D (hybrid minus n-gram
+# hybrid), all all-required@10 over eligible questions, Holm-adjusted together at 0.05, same
+# bootstrap, sign-flip and decision classes; the lexical-links reading B is descriptive (tables);
+# a further control C3 (shuffled topic through the MiniLM hybrid, same limits as C2).
 SOURCES = ("src/dynmemory/store.py", "src/dynmemory/evaluation.py", "src/dynmemory/evermembench.py",
            "experiments/evermembench_retrieval.py", "experiments/evermembench_control.py")
 
@@ -150,6 +162,41 @@ def search_rows(suite: dict, queries: list, links: bool, embedder) -> list:
                 for q in queries]
 
 
+def configs_for(hybrid: str) -> tuple:
+    """The default configurations; a MiniLM run adds the n-gram hybrid beside it."""
+    return CONFIGS if hybrid == "ngram" else CONFIGS + (("ngram", False),)
+
+
+def model_provenance(name: str):
+    """Identify the actual MiniLM weights, tokenizer and libraries; None for the default."""
+    if name != "minilm":
+        return None
+    from dynmemory import SentenceTransformerEmbedder
+    probe = SentenceTransformerEmbedder()
+    probe([""])  # force lazy loading
+    model = probe._model
+    digest = hashlib.sha256()
+    for key, tensor in sorted(model.state_dict().items()):
+        array = tensor.detach().cpu().contiguous().numpy()
+        digest.update(key.encode() + str(array.dtype).encode() + str(array.shape).encode())
+        digest.update(array.tobytes())
+    packages = {}
+    for package in MINILM_PACKAGES:
+        try:
+            packages[package] = version(package)
+        except PackageNotFoundError:
+            packages[package] = None
+    return {"name": probe.name, "min_similarity": probe.min_similarity,
+            "weights_sha256": digest.hexdigest(),
+            "tokenizer_sha256": hashlib.sha256(
+                model.tokenizer.backend_tokenizer.to_str().encode()).hexdigest(),
+            "config_sha256": hashlib.sha256(json.dumps(
+                model[0].auto_model.config.to_dict(), ensure_ascii=False,
+                separators=(",", ":")).encode()).hexdigest(),
+            "packages": packages, "device": str(model.device),
+            "max_seq_length": model.max_seq_length}
+
+
 def make_embedder(name: str):
     if name == "minilm":
         from dynmemory import SentenceTransformerEmbedder
@@ -172,13 +219,18 @@ def run_topic(job: tuple) -> dict:
     other_days, other_questions = read_topic_files(root, source)
     other = topic_memories(other_days, other_questions[:limit] if limit else other_questions)
     embedder = make_embedder(hybrid)
+    ngram = embedder if hybrid == "ngram" else make_embedder("ngram")
+    configs = configs_for(hybrid)
     result = {"topic": topic, "messages": len(suite["memories"]), "questions": describe(suite),
               "oracle": oracle(suite), "shuffled_from": source,
               "shuffled_questions": describe(other),
               "shuffled": search_rows(suite, other["queries"], False, None),
               "configs": {name: search_rows(suite, suite["queries"], links,
-                                            embedder if name.startswith("hybrid") else None)
-                          for name, links in CONFIGS}}
+                                            embedder if name.startswith("hybrid")
+                                            else ngram if name == "ngram" else None)
+                          for name, links in configs}}
+    if hybrid != "ngram":
+        result["shuffled_hybrid"] = search_rows(suite, other["queries"], False, embedder)
     if run_canary:
         result["canary"] = canary(days, questions)
     print(f"Topic {topic} done", file=sys.stderr, flush=True)
@@ -206,12 +258,13 @@ def accepted_control(path: Path, topics: list, limit) -> dict:
 
 
 def controls(topics: list, canary_result: dict) -> dict:
+    """C0-C2 as approved; C3 (shuffled topic through the MiniLM hybrid) only for a MiniLM run."""
     eligible = [s for t in topics for s, d in zip(t["oracle"], t["questions"]) if d["groups"] <= DEPTH]
     shuffled = [s for t in topics for s, d in zip(t["shuffled"], t["shuffled_questions"])
                 if d["groups"] <= DEPTH]
     shuffle_all = mean([s["all_required"] for s in shuffled])
     shuffle_cov = mean([s["group_coverage"] for s in shuffled])
-    return {
+    out = {
         "C0": {"passed": canary_result["passed"], **canary_result},
         "C1": {"passed": bool(eligible) and all(s["all_required"] == 1.0 for s in eligible),
                "eligible": len(eligible)},
@@ -219,6 +272,15 @@ def controls(topics: list, canary_result: dict) -> dict:
                and shuffle_cov <= SHUFFLE_COVERAGE,
                "all_required": shuffle_all, "group_coverage": shuffle_cov, "questions": len(shuffled)},
     }
+    if topics and "shuffled_hybrid" in topics[0]:
+        rows = [s for t in topics for s, d in zip(t["shuffled_hybrid"], t["shuffled_questions"])
+                if d["groups"] <= DEPTH]
+        all_required = mean([s["all_required"] for s in rows])
+        coverage = mean([s["group_coverage"] for s in rows])
+        out["C3"] = {"passed": all_required is not None and all_required <= SHUFFLE_ALL_REQUIRED
+                     and coverage <= SHUFFLE_COVERAGE,
+                     "all_required": all_required, "group_coverage": coverage, "questions": len(rows)}
+    return out
 
 
 def paired(topics: list, after: str, before: str, field: str = "all_required", where=None) -> dict:
@@ -238,7 +300,8 @@ def holm(pvalues: dict) -> dict:
 
 
 def decide(control: dict, readings: dict) -> dict:
-    failed = [name for name in ("C0", "C1", "C2") if not control[name]["passed"]]
+    failed = [name for name in ("C0", "C1", "C2", "C3")
+              if name in control and not control[name]["passed"]]
     if failed:
         return {"verdict": "inconclusive (control {} failed)".format(", ".join(failed)),
                 "readings": {}}
@@ -255,7 +318,8 @@ def decide(control: dict, readings: dict) -> dict:
 
 
 def tables(topics: list) -> dict:
-    rows = [(d, {name: t["configs"][name][i] for name, _ in CONFIGS})
+    names = list(topics[0]["configs"]) if topics else [n for n, _ in CONFIGS]
+    rows = [(d, {name: t["configs"][name][i] for name in names})
             for t in topics for i, d in enumerate(t["questions"])]
     out = {}
     for label, key in (("cohort", "cohort"), ("type", "type"), ("span", "span")):
@@ -265,18 +329,22 @@ def tables(topics: list) -> dict:
             out[label][value] = {"n": len(chosen), **{
                 name: {f: mean([m[name][f] for m in chosen])
                        for f in ("all_required", "group_coverage", "rr")}
-                for name, _ in CONFIGS}}
+                for name in names}}
     return out
 
 
 def analyse(topics: list, canary_result: dict) -> dict:
     control = controls(topics, canary_result)
-    readings = {"A_hybrid_vs_lexical": paired(topics, "hybrid", "lexical"),
-                "B_links_vs_none": paired(topics, "lexical+links", "lexical")}
+    pairs = {"A_hybrid_vs_lexical": ("hybrid", "lexical"),
+             "B_links_vs_none": ("lexical+links", "lexical")}
+    if topics and "ngram" in topics[0]["configs"]:  # MiniLM draft rule, see MINILM_RULE
+        pairs = {"A_hybrid_vs_lexical": ("hybrid", "lexical"),
+                 "C_hybrid_links_vs_hybrid": ("hybrid+links", "hybrid"),
+                 "D_hybrid_vs_ngram_hybrid": ("hybrid", "ngram")}
+    readings = {k: paired(topics, *v) for k, v in pairs.items()}
     readings = {k: v for k, v in readings.items() if v is not None}
-    by_cohort = {c: {"A": paired(topics, "hybrid", "lexical", where=lambda d, c=c: d["cohort"] == c),
-                     "B": paired(topics, "lexical+links", "lexical",
-                                 where=lambda d, c=c: d["cohort"] == c)}
+    by_cohort = {c: {k[0]: paired(topics, *v, where=lambda d, c=c: d["cohort"] == c)
+                     for k, v in pairs.items()}
                  for c in COHORTS[:3]}
     return {"controls": control, "readings": readings, "decision": decide(control, readings),
             "tables": tables(topics), "cohort_changes": by_cohort}
@@ -288,6 +356,7 @@ def fmt(value) -> str:
 
 def render(report: dict) -> str:
     a = report["analysis"]
+    names = list(report["topics"][0]["configs"]) if report.get("topics") else [n for n, _ in CONFIGS]
     lines = ["# EverMemBench retrieval", "", f"**Status: {report['status']}.**", "",
              f"Verdict: **{a['decision']['verdict']}**", "",
              "| Control | Passed | Detail |", "| --- | --- | --- |"]
@@ -296,7 +365,12 @@ def render(report: dict) -> str:
               f"{'; '.join(c['C0'].get('reasons', []))} |",
               f"| C1 oracle | {c['C1']['passed']} | {c['C1']['eligible']} eligible questions |",
               f"| C2 shuffled | {c['C2']['passed']} | all-required {fmt(c['C2']['all_required'])}, "
-              f"coverage {fmt(c['C2']['group_coverage'])} over {c['C2']['questions']} |", "",
+              f"coverage {fmt(c['C2']['group_coverage'])} over {c['C2']['questions']} |"]
+    if "C3" in c:
+        lines.append(f"| C3 shuffled, MiniLM hybrid | {c['C3']['passed']} | all-required "
+                     f"{fmt(c['C3']['all_required'])}, coverage {fmt(c['C3']['group_coverage'])} "
+                     f"over {c['C3']['questions']} |")
+    lines += [""] + [
               "| Reading | Questions | Mean change | 95% interval | p | Holm p |",
               "| --- | ---: | ---: | --- | ---: | ---: |"]
     for name, r in a["readings"].items():
@@ -305,14 +379,22 @@ def render(report: dict) -> str:
                      f"[{r['ci95'][0]:+.3f}, {r['ci95'][1]:+.3f}] | {r['p']:.4f} | {fmt(adj)} |")
     for label, table in a["tables"].items():
         lines += ["", f"By {label} (all-required / coverage / RR per configuration):", "",
-                  "| " + label + " | n | " + " | ".join(n for n, _ in CONFIGS) + " |",
-                  "| --- | ---: |" + " --- |" * len(CONFIGS)]
+                  "| " + label + " | n | " + " | ".join(names) + " |",
+                  "| --- | ---: |" + " --- |" * len(names)]
         for value, row in table.items():
             lines.append(f"| {value} | {row['n']} | " + " | ".join(
                 "{} / {} / {}".format(fmt(row[n]["all_required"]), fmt(row[n]["group_coverage"]),
-                                      fmt(row[n]["rr"])) for n, _ in CONFIGS) + " |")
+                                      fmt(row[n]["rr"])) for n in names) + " |")
     lines += ["", f"Dataset {report['dataset']} at `{report['revision']}`; hybrid `{report['hybrid']}`; "
               f"Python {report['python']}. Draft dated {DRAFT_DATE}; see the script's docstring.", ""]
+    if "model_provenance" in report:
+        m = report["model_provenance"]
+        lines[-1:] = [f"MiniLM draft dated {MINILM_DRAFT_DATE}; see MINILM_RULE in the script. "
+                      f"Model `{m['name']}` (min_similarity {m['min_similarity']}), weights "
+                      f"`{m['weights_sha256'][:12]}`, tokenizer `{m['tokenizer_sha256'][:12]}`, "
+                      f"config `{m['config_sha256'][:12]}`, packages {m['packages']}, device "
+                      f"{m['device']}, max_seq_length {m['max_seq_length']}; elapsed "
+                      f"{report['elapsed_seconds']:.0f} s.", ""]
     return "\n".join(lines)
 
 
@@ -353,7 +435,9 @@ def main(argv=None) -> int:
     parser.add_argument("--smoke", action="store_true",
                         help=f"first {SMOKE_QUESTIONS} questions of one topic; never recorded")
     parser.add_argument("--topic", action="append", choices=TOPICS)
-    parser.add_argument("--hybrid", choices=("ngram", "minilm"), default="ngram")
+    parser.add_argument("--hybrid", "--embedder", dest="hybrid", choices=("ngram", "minilm"),
+                        default="ngram",
+                        help="hybrid embedder; minilm is a draft rule that needs its own approval")
     parser.add_argument("--control-report", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 6), default=1)
     parser.add_argument("--checkpoint-dir", type=Path,
@@ -377,11 +461,15 @@ def main(argv=None) -> int:
     hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in SOURCES}
     given = accepted_control(args.control_report, topics, limit) if args.control_report else None
     checkpoint_dir = args.checkpoint_dir or ROOT / "data" / "evermembench_retrieval_checkpoints"
+    started = time.monotonic()
+    provenance = model_provenance(args.hybrid)
     identity = {"dataset": DATASET, "revision": REVISION, "hybrid": args.hybrid,
                 "question_limit": limit, "code_sha256": hashes,
                 "input_sha256": {f"{t}/{n}": d for t in topics
                                  for n, d in zip(("dialogue.json", f"qa_{t}.json"), FILE_HASHES[t])},
                 "run_canary": given is None}
+    if provenance is not None:
+        identity["model_provenance"] = provenance
     completed = {topic: load_checkpoint(checkpoint_dir, topic, identity) for topic in topics}
     jobs = [(args.data, topic, limit, args.hybrid, given is None)
             for topic in topics if completed[topic] is None]
@@ -398,6 +486,8 @@ def main(argv=None) -> int:
                 save_checkpoint(checkpoint_dir, row["topic"], identity, row)
                 completed[row["topic"]] = row
     rows = [completed[topic] for topic in topics]
+    if provenance is not None and model_provenance(args.hybrid) != provenance:
+        raise RuntimeError("model changed during run")
     for path, digest in hashes.items():
         if digest != hashlib.sha256((ROOT / path).read_bytes()).hexdigest():
             raise RuntimeError(f"source file changed during run: {path}")
@@ -407,13 +497,17 @@ def main(argv=None) -> int:
                  "passed": all(c["all_required_at_10"] == 1.0 and c["unplanted_token_hits"] == 0
                                for c in canaries), "topics": canaries}
     report = {
-        "status": "SMOKE, not a recorded run" if args.smoke else f"approved run of the {DRAFT_DATE} draft",
+        "status": "SMOKE, not a recorded run" if args.smoke else
+        f"approved run of the {MINILM_DRAFT_DATE if provenance else DRAFT_DATE} draft",
         "dataset": DATASET, "revision": REVISION, "hybrid": args.hybrid, "topics_run": topics,
         "question_limit": limit, "python": platform.python_version(), "code_sha256": hashes,
         "input_sha256": {f"{t}/{n}": d for t in topics
                          for n, d in zip(("dialogue.json", f"qa_{t}.json"), FILE_HASHES[t])},
         "analysis": analyse(rows, given), "topics": rows,
     }
+    if provenance is not None:
+        report["model_provenance"] = provenance
+        report["elapsed_seconds"] = round(time.monotonic() - started, 1)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     output.with_suffix(".md").write_text(render(report), encoding="utf-8")

@@ -298,6 +298,8 @@ def _parser() -> argparse.ArgumentParser:
     revoke.add_argument("token")
     revoke.add_argument("--secret-file", required=True)
     revoke.add_argument("--revocations", required=True)
+    revoke.add_argument("--create", action="store_true",
+                        help="create the revocations file if it does not exist (default: refuse)")
 
     evaluate = commands.add_parser(
         "eval", help="score retrieval and pruning against a labelled set"
@@ -373,7 +375,9 @@ def _run(args: argparse.Namespace) -> int:
     if args.command == "revoke-token":
         from .auth import TokenAuthority
 
-        TokenAuthority(_read_secret(args.secret_file), revocation_path=args.revocations).revoke(args.token)
+        # A missing file or a bad token is reported by main() like any other error.
+        TokenAuthority(_read_secret(args.secret_file), revocation_path=args.revocations,
+                       create=args.create).revoke(args.token)
         return 0
 
     with MemoryStore(
