@@ -1462,7 +1462,8 @@ Stages, cheapest first:
     commit of a retraction left the text retracted but the pads in place in 1
     of 12 and 1 of 40 attempts; it never did in rollback-journal mode. A fix
     has not been chosen. See [crash test](../tests/test_crash_consistency.py)
-    and the README section "Encryption at rest".
+    and the guide section "Encryption at rest"
+    in [channels and viewers](guide/channels_and_viewers.md#encryption-at-rest).
   - **H1 rerun on Python 3.9.6:** against the committed default report, 0 of
     86 non-float leaves differ, the largest float difference is 5.3e-15
     (limit 1e-12) and the Markdown is byte-identical; the recorded rule

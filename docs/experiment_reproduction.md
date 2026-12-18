@@ -148,7 +148,7 @@ are probabilistic.
 
 Place the cleaned LongMemEval S file at
 `data/longmemeval/longmemeval_s_cleaned.json` using the data instructions in the
-[README](../README.md#longmemeval-knowledge-updates). The recorded runs use the
+[evaluation guide](guide/evaluation.md#longmemeval-knowledge-updates). The recorded runs use the
 category-approved snapshot and the all-MiniLM-L6-v2 model through
 sentence-transformers 3.4.1 and torch 2.2.2. Install the embedding extra in a
 virtual environment with the model available in its Hugging Face cache. Set

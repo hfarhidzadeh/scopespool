@@ -1,8 +1,11 @@
 # ScopeSpool architecture
 
 How the code is organised, what it stores, and what happens on each read and
-write. Rules and their rationale are in the [README](../README.md) and, for the
-multi-user design, in the [design document](multi_user_memory_review.md). This
+write. Rules and their rationale are in the guide pages
+([links and retrieval](guide/links_and_retrieval.md),
+[channels and viewers](guide/channels_and_viewers.md),
+[evaluation](guide/evaluation.md)) and, for the multi-user design, in the
+[design document](multi_user_memory_review.md). This
 page describes the system as built at schema version 8.
 
 ## Contents
@@ -63,7 +66,7 @@ eval/             evaluation sets and the LongMemEval label files
 experiments/      one script per experiment, and results/ (reports and JSON)
 tests/            unittest suites, one per area
 docs/             design document, label review, name review, this page
-data/             downloaded benchmark data (not tracked; see the README)
+data/             downloaded benchmark data (not tracked; see docs/guide/evaluation.md)
 pyproject.toml    package `memvane`, console script `memvane`, optional
                   `embeddings` extra
 ```

@@ -328,6 +328,10 @@ class RemoteError(ValueError):
     """The server refused a request."""
 
 
+class ServerClosedError(ConnectionError):
+    """The server closed the connection before sending a complete reply."""
+
+
 class ScopeSpoolClient:
     """Call a ``ScopeSpoolServer`` as one member, optionally with more viewers."""
 
@@ -346,6 +350,8 @@ class ScopeSpoolClient:
             connection.sendall(json.dumps(request).encode("utf-8") + b"\n")
             with connection.makefile("rb") as stream:
                 line = stream.readline(MAX_REQUEST_BYTES * 8)
+        if not line.endswith(b"\n"):
+            raise ServerClosedError("server closed the connection without a complete reply")
         response = json.loads(line.decode("utf-8"))
         if not response.get("ok"):
             raise RemoteError(response.get("error", "request failed"))

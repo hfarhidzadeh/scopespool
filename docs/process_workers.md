@@ -94,8 +94,18 @@ regressions were also run.
 
 ## Worker failure
 
-`tests/test_worker_death.py` kills a one-worker pool with SIGKILL while a write is held up behind a SQLite write lock taken by the test. The client call fails instead of returning a result: the connection closes with no reply, so the stock client raises a JSON decode error (a `ValueError`, not a `RemoteError`) or a connection error. The supervisor then raises `RuntimeError("a server worker exited")` and stops the other workers, and the socket file is removed once the caller runs `server_close`. The interrupted write was not committed, so the store holds only the earlier acknowledged rows, `PRAGMA integrity_check` returns `ok`, and a restart on the same database serves normally. A write acknowledged before the kill is present after the restart.
+`tests/test_worker_death.py` kills a one-worker pool with SIGKILL while a write is held up behind a SQLite write lock taken by the test. The client call fails instead of returning a result: the connection closes with no reply, so the stock client raises a `ConnectionError` (`ServerClosedError`, "server closed the connection without a complete reply"), or the operating system's own connection error if the connection was reset. Neither is a `ValueError` or a `RemoteError`. The supervisor then raises `RuntimeError("a server worker exited")` and stops the other workers, and the socket file is removed once the caller runs `server_close`. The interrupted write was not committed, so the store holds only the earlier acknowledged rows, `PRAGMA integrity_check` returns `ok`, and a restart on the same database serves normally. A write acknowledged before the kill is present after the restart.
 
 The stock client never retries, so no write is applied twice. To test the harder case, a test proxy forwards one write, lets it commit, kills the worker and drops the reply. The client then sees the same error although the row exists, and the table holds exactly one copy. A test-only wrapper that retries after restarting produces two copies, and the duplicate checker reports them, which shows the checker can fail. Clients must therefore not blindly retry writes after such an error: the outcome is unknown, and the server has no idempotency key.
 
 Revocation does not cancel a request the worker has already verified. In the test, a token is revoked through the shared revocation file while that member's write waits on the lock; the write completes when the lock is released, and the next request with the same token is refused with "authentication failed". The lost reply is simulated by the proxy, while the kill is a real SIGKILL.
+
+A held write lock can also stop the pool at start-up. Opening a store runs its
+schema setup inside `BEGIN IMMEDIATE`, even when the schema is already current,
+and the connection waits at most 5 seconds for the lock. In
+`tests/test_worker_boot_lock.py`, a test connection holds the write lock for 7
+seconds while a two-worker pool starts: a worker exits with "database is
+locked" and the supervisor stops the pool. The same pool serves normally when
+no lock is held. That test is marked as an expected failure until a fix is
+chosen (for example, skipping the write transaction when the schema is
+current).

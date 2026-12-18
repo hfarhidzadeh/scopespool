@@ -146,10 +146,10 @@ class WorkerDeathTests(unittest.TestCase):
         finally:
             pool.close()
         # The client got an error, not a result: EOF on the connection makes
-        # the stock client fail to decode an empty reply (or a reset is raised).
+        # the stock client raise ConnectionError (or a reset is raised).
         self.assertEqual(len(outcome), 1)
         error = outcome[0]
-        self.assertIsInstance(error, (ValueError, ConnectionError))
+        self.assertIsInstance(error, ConnectionError)
         self.assertNotIsInstance(error, RemoteError)
         self.assertEqual(len(pool.errors), 1)
         self.assertRegex(str(pool.errors[0]), 'a server worker exited')
@@ -206,7 +206,7 @@ class WorkerDeathTests(unittest.TestCase):
 
     def test_stock_client_does_not_duplicate_after_lost_reply(self):
         error, copies, pool = self.run_lost_reply(retry=False)
-        self.assertIsInstance(error, (ValueError, ConnectionError))
+        self.assertIsInstance(error, ConnectionError)
         self.assertNotIsInstance(error, RemoteError)
         self.assertRegex(str(pool.errors[0]), 'a server worker exited')
         self.assertEqual(copies, 1)  # applied exactly once although the call failed
