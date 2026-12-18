@@ -1,4 +1,5 @@
 """SIGTERM stops `scopespool serve` cleanly, with one process or several."""
+import contextlib
 import os
 import signal
 import sqlite3
@@ -55,7 +56,7 @@ class ServeSigtermTests(unittest.TestCase):
                     process.communicate()
             self.assertEqual(process.returncode, 0, err)
             self.assertFalse(sock.exists(), 'socket file left behind')
-            with sqlite3.connect(str(db)) as connection:
+            with contextlib.closing(sqlite3.connect(str(db))) as connection:
                 self.assertEqual(connection.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
 
     def test_sigterm_stops_single_process_server(self):

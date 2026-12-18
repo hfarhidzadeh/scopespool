@@ -111,7 +111,8 @@ class WalCheckpointTests(Base):
         self.assertEqual(scan(self.path), [])
 
     def test_f_default_off_and_same_results(self):
-        self.assertFalse(MemoryStore(":memory:").checkpoint_after_retraction)
+        with closing(MemoryStore(":memory:")) as memory_store:
+            self.assertFalse(memory_store.checkpoint_after_retraction)
 
         def run(**options):
             with tempfile.TemporaryDirectory() as directory:

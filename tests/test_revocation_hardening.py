@@ -80,7 +80,7 @@ class RevocationHardeningTests(unittest.TestCase):
     def test_file_without_table_fails_closed(self):
         authority = TokenAuthority(SECRET, revocation_path=self.path)
         token = authority.issue("alice")
-        with sqlite3.connect(self.path) as connection:
+        with contextlib.closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("DROP TABLE revoked_tokens")
         with self.assertRaises(RevocationUnavailableError):
             authority.verify(token)

@@ -1467,6 +1467,12 @@ Stages, cheapest first:
     37 to 40 of 40 racy kills. See [crash test](../tests/test_crash_consistency.py)
     and the guide section "Encryption at rest"
     in [channels and viewers](guide/channels_and_viewers.md#encryption-at-rest).
+  - **Keyed writes in WAL mode (2026-12-18):** a kill during the commit of
+    `add_memory`, `add_message` or the embedding pass left a committed row
+    without its pad in 55% to 77% of racy kills, so the row reads as
+    `[unreadable]`; rollback-journal mode never tore, and no call that had
+    returned lost its write. A fix has not been chosen. See
+    [keyed-write crash test](../tests/test_crash_keyed_writes.py).
   - **H1 rerun on Python 3.9.6:** against the committed default report, 0 of
     86 non-float leaves differ, the largest float difference is 5.3e-15
     (limit 1e-12) and the Markdown is byte-identical; the recorded rule

@@ -153,7 +153,10 @@ its unfinished work. Full runs can take several hours on a loaded machine.
 
 A follow-up with a semantic embedder (all-MiniLM-L6-v2) is drafted in
 [the MiniLM pre-registration](evermembench_minilm_retrieval_preregistration.md).
-It awaits the project owner's approval and has not been run.
+The project owner approved it on 2026-12-18, as drafted, with
+sentence-transformers 3.4.1 (pre-registration SHA-256 `40e597ad…`, recorded
+in full with the run). The approved run started on 2026-12-18; its results
+will be added here when it finishes.
 
 ## Audience test
 

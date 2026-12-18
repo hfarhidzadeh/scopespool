@@ -291,6 +291,14 @@ keyed open. With recovery,
 found no torn state in either journal mode (40 racy kills per run, three runs
 on each Python version tested).
 
+Writes are not yet covered the same way. In WAL mode, a crash during the commit
+of a new memory, message or embedding can leave the row committed without its
+pad (55% to 77% of racy kills in
+[`tests/test_crash_keyed_writes.py`](../../tests/test_crash_keyed_writes.py));
+that row then reads as `[unreadable]`. The interrupted call never returns, so
+no acknowledged write is lost. Rollback-journal mode, the default, never tore.
+For a keyed store, prefer rollback-journal mode until this is fixed.
+
 ### Authentication and the local server
 
 `dynmemory.auth.TokenAuthority(secret)` issues tokens signed with HMAC-SHA256

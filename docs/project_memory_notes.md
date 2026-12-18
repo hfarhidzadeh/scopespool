@@ -122,3 +122,9 @@ EverMemBench-Dynamic gives passage coordinates and SocialMemBench gives turn IDs
 - Single-process `serve` stops on SIGTERM like Ctrl-C and removes its socket.
 - A [packet re-blinding tool](packet_reblinding.md) gives review items new random IDs, with the key kept outside the repo. It does not hide item text: all 48 paraphrase pairs appear verbatim, next to the AI-agent pilot labels, in a committed file, and all 70 evidence questions appear in other committed files. Reviewers should work without repository access. Running it for reviewers is the owner's job.
 - A [draft design note](cross_key_conflicts.md) lists options for detecting conflicts between memories with different keys; no design is chosen.
+
+## 2026-12-18 MiniLM approval and keyed-write crash check
+
+- The project owner approved the [MiniLM retrieval pre-registration](evermembench_minilm_retrieval_preregistration.md) as drafted, with sentence-transformers 3.4.1. The smoke check passed all four controls (C3 coverage 0.026 against a 0.10 limit); the approved run started on 2026-12-18 with the same package versions and model hashes as the recorded MiniLM audience run.
+- In WAL mode with a key file, a kill during the commit of `add_memory`, `add_message` or the embedding pass left a committed row without its pad in 55% to 77% of racy kills; rollback-journal mode never tore, and no call that had returned lost its write. A fix has not been chosen. [Keyed-write crash test](../tests/test_crash_keyed_writes.py)
+- Five unclosed SQLite connections in three test files were closed; the full suite on Python 3.14 now reports no unclosed-database warnings.

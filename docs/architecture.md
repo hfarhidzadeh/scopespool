@@ -408,7 +408,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 | EverMemBench loader, control, audience test and retrieval draft | `test_evermembench.py`, `test_evermembench_audience.py`, `test_evermembench_retrieval.py` |
 | SocialMemBench loader and control | `test_socialmembench.py` |
 | Process workers, n-gram embedder in workers, worker death, shared revocation, large keyed pruning | `test_process_server.py`, `test_process_server_ngram.py`, `test_worker_death.py`, `test_worker_boot_lock.py`, `test_client_errors.py`, `test_serve_sigterm.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
-| Erasure, crash consistency and store opening | `test_wal_checkpoint.py`, `test_crash_consistency.py`, `test_pending_pad_deletions.py`, `test_store_open_lock.py` |
+| Erasure, crash consistency and store opening | `test_wal_checkpoint.py`, `test_crash_consistency.py`, `test_pending_pad_deletions.py`, `test_store_open_lock.py`, `test_crash_keyed_writes.py` |
 | Store-equivalence experiments (exploratory) | `test_store_equivalence_synthetic.py`, `test_store_equivalence_holdout.py`, `test_store_equivalence_robust.py` |
 | AI-agent consensus pilot tooling (exploratory; not human labels) | `test_longmemeval_agent_consensus_eval.py`, `test_longmemeval_export_consensus.py`, `test_longmemeval_adjudicate_ballots.py`, `test_longmemeval_adjudicate_paraphrases.py`, `test_longmemeval_agent_reworded_disputes.py`, `test_consensus_normalization_apply.py`, `test_readiness_audit_round2.py`, `test_reproduce_followup.py` |
 | Review packet re-blinding (tooling; running it for reviewers is the owner's job) | `test_reblind_review_packets.py` |
@@ -471,6 +471,15 @@ injected fault is detected, so a passing experiment means something.
   `tests/test_crash_consistency.py` checks every kill point and racy kills
   during COMMIT in both journal modes after a reopen, and a fault control that
   skips recovery leaves torn states.
+- Crash atomicity of keyed writes in WAL mode. `add_memory`, `add_message` and
+  the embedding pass still write the sealed row to the main database and its
+  pad to the key file in one transaction. In WAL mode a kill during that
+  COMMIT left the row committed without its pad in 55% to 77% of racy kills
+  (`tests/test_crash_keyed_writes.py`, 120 tries per case on each of Python
+  3.9.6 and 3.14); the row then reads as `[unreadable]` and reopening does not
+  repair it. The killed call never returned, so no acknowledged write was
+  lost. Rollback-journal mode, the default, never tore. A fix (commit the pad
+  first) has not been chosen.
 - Authentication for the CLI, which stays an administrative tool. Persistent
   token revocation is built: with `revocation_path` (`serve --revocations`) the
   authority checks a shared SQLite table on every request, and the trusted

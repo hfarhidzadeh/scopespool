@@ -1,9 +1,10 @@
 # EverMemBench retrieval with a semantic embedder: pre-registration
 
-**DRAFT — awaiting project owner approval; not run.** Nothing here has been run
-on the real data. The runner refuses a recorded run without `--approved`, and
-that flag must not be passed until the owner approves this rule. Draft dated
-2026-12-17.
+**Approved by the project owner on 2026-12-18, before the first recorded run,**
+as drafted: readings A, C and D (no fourth reading), control C3 with the
+thresholds above, and sentence-transformers 3.4.1 (with transformers 4.46.3,
+torch 2.2.2, NumPy 1.26.4, Python 3.11.0, the versions of the recorded MiniLM
+audience run). Draft dated 2026-12-17.
 
 ## Question
 
@@ -103,10 +104,9 @@ The venv is built from `/usr/bin/python3` with torch 2.2.2, numpy below 2,
 transformers 4.38 to 4.46 and sentence-transformers 2.7.0 (or the version the
 owner prefers; it is recorded either way).
 
-## Open questions for the owner
+## Owner decisions (2026-12-18)
 
-1. Approve the family of three readings, or add a fourth (MiniLM links
-   against lexical links)?
-2. Accept C3 and its thresholds, knowing they are untested on real MiniLM output?
-3. Which sentence-transformers version should be pinned (2.7.0 here; the audience
-   run used 3.4.1)?
+1. Family of three readings (A, C, D) approved; no fourth reading added.
+2. Control C3 accepted with its drafted thresholds (at most 0.02 all-required@10
+   and 0.10 coverage@10).
+3. sentence-transformers pinned to 3.4.1, as in the audience run.
