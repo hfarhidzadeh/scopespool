@@ -1,9 +1,9 @@
 """A worker that boots while another process holds SQLite's write lock.
 
-MemoryStore.__init__ runs _initialize, which opens a BEGIN IMMEDIATE
-transaction even on an initialised database, so it waits for the write lock
-for up to the store's 5 second busy timeout and then raises. The supervisor
-treats the dead worker as fatal.
+Opening a store used to run a BEGIN IMMEDIATE transaction even on an
+initialised database, so a worker waited for the write lock for the store's 5
+second busy timeout and then died; the supervisor treats that as fatal. The
+store now skips the write transaction when the schema is current.
 """
 import os
 import sqlite3
@@ -71,11 +71,9 @@ class BootLockTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertIsNotNone(result)
 
-    # Confirmed: the booting workers wait out the 5 s busy timeout inside
-    # _initialize (BEGIN IMMEDIATE), raise OperationalError "database is
-    # locked" and exit; the supervisor then stops the pool. Remove the
-    # decorator once boot no longer needs the write lock on a current schema.
-    @unittest.expectedFailure
+    # Opening a store on a current schema takes no write lock, so workers that
+    # boot while another process holds the write lock still start. (Before
+    # that fix they waited out the 5 s busy timeout and died.)
     def test_pool_survives_long_held_write_lock_at_boot(self):
         result, errors, alive = self.run_pool(HOLD_SECONDS)
         self.assertEqual(errors, [])

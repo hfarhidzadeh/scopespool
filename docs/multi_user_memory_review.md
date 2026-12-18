@@ -1460,8 +1460,11 @@ Stages, cheapest first:
     [with checkpoint](../experiments/results/physical_erasure_checkpoint.md)
   - **Crash atomicity limit:** in WAL mode with a key file, a kill during the
     commit of a retraction left the text retracted but the pads in place in 1
-    of 12 and 1 of 40 attempts; it never did in rollback-journal mode. A fix
-    has not been chosen. See [crash test](../tests/test_crash_consistency.py)
+    of 12 and 1 of 40 attempts; it never did in rollback-journal mode. Fixed
+    in schema version 9 (owed pad deletions recorded in the main database and
+    finished after the commit, at open and at the next write); with recovery
+    no torn state was seen, and a fault control that skips recovery tore in
+    37 to 40 of 40 racy kills. See [crash test](../tests/test_crash_consistency.py)
     and the guide section "Encryption at rest"
     in [channels and viewers](guide/channels_and_viewers.md#encryption-at-rest).
   - **H1 rerun on Python 3.9.6:** against the committed default report, 0 of

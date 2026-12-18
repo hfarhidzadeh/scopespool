@@ -1,12 +1,14 @@
 # Spawned server workers and shared revocation
 
-The threaded server remains the default. `serve --workers 2 --revocations
-/path/to/revocations.db` starts two spawned worker processes accepting from one
-owner-only Unix socket. Each worker creates its own MemoryStore and SQLite
-connections, and can handle multiple connections in threads. The supervisor
-owns the socket pathname and stops the pool if a worker dies. SIGINT or SIGTERM
-stops outstanding requests and removes the socket. Worker startup does not fork
-live database connections or an initialized embedding runtime.
+The threaded server remains the default; since 2026-12-17 it also stops on
+SIGTERM like Ctrl-C (`tests/test_serve_sigterm.py`). `serve --workers 2
+--revocations /path/to/revocations.db` starts two spawned worker processes
+accepting from one owner-only Unix socket. Each worker creates its own
+MemoryStore and SQLite connections, and can handle multiple connections in
+threads. The supervisor owns the socket pathname and stops the pool if a worker
+dies. SIGINT or SIGTERM stops outstanding requests and removes the socket.
+Worker startup does not fork live database connections or an initialized
+embedding runtime.
 
 Process mode currently requires a file-backed store and the system clock. The
 store may have no embedder or an exact `NGramHashEmbedder` (for example
@@ -100,12 +102,13 @@ The stock client never retries, so no write is applied twice. To test the harder
 
 Revocation does not cancel a request the worker has already verified. In the test, a token is revoked through the shared revocation file while that member's write waits on the lock; the write completes when the lock is released, and the next request with the same token is refused with "authentication failed". The lost reply is simulated by the proxy, while the kill is a real SIGKILL.
 
-A held write lock can also stop the pool at start-up. Opening a store runs its
-schema setup inside `BEGIN IMMEDIATE`, even when the schema is already current,
-and the connection waits at most 5 seconds for the lock. In
-`tests/test_worker_boot_lock.py`, a test connection holds the write lock for 7
-seconds while a two-worker pool starts: a worker exits with "database is
-locked" and the supervisor stops the pool. The same pool serves normally when
-no lock is held. That test is marked as an expected failure until a fix is
-chosen (for example, skipping the write transaction when the schema is
-current).
+A held write lock no longer stops the pool at start-up. Opening a store used
+to run its schema setup inside `BEGIN IMMEDIATE` every time, so a worker that
+started while another process held the write lock for more than the 5 second
+busy timeout exited with "database is locked" and the supervisor stopped the
+pool. Now a store whose schema is current opens without the write lock.
+`tests/test_worker_boot_lock.py` holds the lock for 7 seconds while a
+two-worker pool starts, and the pool serves afterwards. A worker still waits,
+and can fail, when the database is new, has an older schema version, or has
+owed pad deletions to finish, since those need a write
+(`tests/test_store_open_lock.py`).

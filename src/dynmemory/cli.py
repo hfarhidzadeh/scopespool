@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import sqlite3
 import stat
 import sys
@@ -571,6 +572,14 @@ def _run_store_command(args: argparse.Namespace, store: MemoryStore) -> int:
         authority = TokenAuthority(_read_secret(args.secret_file), revocation_path=args.revocations)
         server = (ScopeSpoolServer(args.socket, store, authority) if args.workers == 1 else
                   ProcessScopeSpoolServer(args.socket, store, authority, workers=args.workers))
+        previous_term = None
+        if args.workers == 1:
+            # The multi-worker server handles SIGTERM itself. Here SIGTERM is treated like
+            # Ctrl-C: it interrupts serve_forever in the main thread, so the same cleanup runs.
+            def _terminate(signum, frame):
+                raise KeyboardInterrupt
+
+            previous_term = signal.signal(signal.SIGTERM, _terminate)
         try:
             # Inside the try: a Ctrl-C right after the announcement still closes the socket.
             print("Serving {} on {} (Ctrl-C to stop)".format(args.db, args.socket), flush=True)
@@ -578,6 +587,8 @@ def _run_store_command(args: argparse.Namespace, store: MemoryStore) -> int:
         except KeyboardInterrupt:
             pass
         finally:
+            if previous_term is not None:
+                signal.signal(signal.SIGTERM, previous_term)
             server.server_close()
     return 0
 

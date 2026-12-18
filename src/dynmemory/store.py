@@ -22,7 +22,7 @@ from typing import (
 
 from .embeddings import Embedder
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 class MemoryType(str, Enum):
@@ -426,6 +426,8 @@ class MemoryStore:
     _RRF_K = 60
     _EMBED_BATCH = 256
     _ID_CHUNK = 400
+    #: Test-only fault switch: leave owed pad deletions unfinished.
+    skip_pad_recovery = False
     _PRIVATE_RETENTION_DAYS = 90
 
     def __init__(
@@ -463,6 +465,7 @@ class MemoryStore:
         )
         self.claim_equivalence = claim_equivalence
         self._local = threading.local()
+        self._ready = False
         try:
             self.link_carryover = LinkCarryover(link_carryover)
         except ValueError as error:
@@ -500,18 +503,12 @@ class MemoryStore:
     def __exit__(self, *exc_info: object) -> None:
         self.close()
 
-    @contextmanager
-    def _transaction(self, *, write: bool = True) -> Iterator[sqlite3.Connection]:
-        """Run statements in one transaction.
-
-        A write transaction takes the write lock before its first read, so
-        two writers cannot both read the same state and then both act on it.
-        """
-        with closing(
-            sqlite3.connect(
-                self.db_path, timeout=5.0, uri=self._use_uri, isolation_level=None
-            )
-        ) as connection:
+    def _connect(self) -> sqlite3.Connection:
+        """A configured connection, with the key file attached when one is set."""
+        connection = sqlite3.connect(
+            self.db_path, timeout=5.0, uri=self._use_uri, isolation_level=None
+        )
+        try:
             connection.row_factory = sqlite3.Row
             connection.execute("PRAGMA foreign_keys = ON")
             # Overwrite deleted and replaced bytes in the file, so a retracted
@@ -527,7 +524,65 @@ class MemoryStore:
                     "CREATE TABLE IF NOT EXISTS keys.pads "
                     "(id TEXT PRIMARY KEY, pad BLOB NOT NULL)"
                 )
+        except BaseException:
+            connection.close()
+            raise
+        return connection
+
+    def _finish_pending_pad_deletions(self) -> None:
+        """Destroy the pads that committed retractions still owe, then forget them.
+
+        The pad rows are deleted and committed in the key file first; only then
+        are the records removed from the main database, in a second commit. A
+        crash between the two repeats an idempotent delete and never loses a
+        record. A WAL commit that spans the two files is atomic per file only,
+        which is why the two steps are never one transaction. Without a key
+        file the rows are left untouched, so a later open with the key file
+        still finishes them.
+        """
+        if self.key_path is None:
+            return
+        with closing(self._connect()) as connection:
+            if connection.execute(
+                "SELECT 1 FROM pending_pad_deletions LIMIT 1"
+            ).fetchone() is None:
+                return
+            if self.skip_pad_recovery:  # test-only fault switch
+                return
+            connection.execute("BEGIN IMMEDIATE")
+            ids = [r[0] for r in connection.execute(
+                "SELECT pad_id FROM pending_pad_deletions")]
+            for pad_id in ids:
+                connection.execute("DELETE FROM keys.pads WHERE id = ?", (pad_id,))
+            connection.execute("COMMIT")
+            connection.execute("BEGIN IMMEDIATE")
+            for pad_id in ids:
+                connection.execute(
+                    "DELETE FROM pending_pad_deletions WHERE pad_id = ?", (pad_id,)
+                )
+            connection.execute("COMMIT")
+
+    @contextmanager
+    def _transaction(self, *, write: bool = True) -> Iterator[sqlite3.Connection]:
+        """Run statements in one transaction.
+
+        A write transaction takes the write lock before its first read, so
+        two writers cannot both read the same state and then both act on it.
+        """
+        with closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            if (
+                write and self._ready and self.key_path is not None
+                and not self._connections()
+                and connection.execute(
+                    "SELECT 1 FROM pending_pad_deletions LIMIT 1"
+                ).fetchone() is not None
+            ):
+                # A retraction committed but its pad deletions did not finish.
+                # Finish them first, in their own transactions.
+                connection.execute("ROLLBACK")
+                self._finish_pending_pad_deletions()
+                connection.execute("BEGIN IMMEDIATE")
             stack = self._connections()
             stack.append(connection)
             try:
@@ -637,8 +692,7 @@ class MemoryStore:
             return self.claim_equivalence
         return lambda left, right: left.strip().casefold() == right.strip().casefold()
 
-    def _initialize(self) -> None:
-        tables = (
+    _TABLES = (
             """
             CREATE TABLE IF NOT EXISTS memories (
                 id TEXT PRIMARY KEY,
@@ -758,8 +812,16 @@ class MemoryStore:
                 PRIMARY KEY (member_id, memory_id)
             )
             """,
+            # Pads whose destruction a committed retraction still owes the key
+            # file. Written in the main database in the retraction's own
+            # transaction; cleared only after the pads are gone.
+            """
+            CREATE TABLE IF NOT EXISTS pending_pad_deletions (
+                pad_id TEXT PRIMARY KEY
+            )
+            """,
         )
-        indexes = (
+    _INDEXES = (
             # Memories without a channel share one key namespace, as before
             # channels existed. A channel key keeps every claim written for it
             # unarchived; reads decide which of them still stand.
@@ -805,7 +867,80 @@ class MemoryStore:
             "CREATE INDEX IF NOT EXISTS memory_sources_by_message ON memory_sources(message_id)",
             "CREATE INDEX IF NOT EXISTS viewer_access_by_memory ON viewer_access(memory_id)",
             "CREATE INDEX IF NOT EXISTS viewer_access_by_time ON viewer_access(last_accessed_at)",
-        )
+    )
+
+    #: Columns added to ``memories`` by migration, with their definitions. The
+    #: open-time currency check expects them too.
+    _MEMORY_MIGRATION_COLUMNS = (
+        ("channel", "TEXT"),
+        ("speaker", "TEXT"),
+        ("asserted_as_admin", "INTEGER NOT NULL DEFAULT 0"),
+        ("fact_subject", "TEXT"),
+        ("asserted_as_delegate", "INTEGER NOT NULL DEFAULT 0"),
+        ("stale_at", "TEXT"),
+        ("has_sources", "INTEGER NOT NULL DEFAULT 0"),
+        ("pruned_at", "TEXT"),
+    )
+
+    _expected_schema_cache: Optional[tuple] = None
+
+    @classmethod
+    def _expected_schema(cls) -> tuple:
+        """(table -> column names, index names), derived from the DDL above."""
+        if cls._expected_schema_cache is None:
+            with closing(sqlite3.connect(":memory:")) as scratch:
+                for statement in cls._TABLES + cls._INDEXES:
+                    scratch.execute(statement)
+                tables = {
+                    row[0]: {c[1] for c in scratch.execute(
+                        'PRAGMA table_info("{}")'.format(row[0]))}
+                    for row in scratch.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'table' "
+                        "AND name NOT LIKE 'sqlite_%'")
+                }
+                indexes = {
+                    row[0] for row in scratch.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'index' "
+                        "AND name NOT LIKE 'sqlite_%'")
+                }
+            tables["memories"] |= {name for name, _ in cls._MEMORY_MIGRATION_COLUMNS}
+            cls._expected_schema_cache = (tables, indexes)
+        return cls._expected_schema_cache
+
+    @staticmethod
+    def _schema_is_current(connection: sqlite3.Connection) -> bool:
+        """Read-only: is every table, index and column in place at this version?"""
+        if connection.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+            return False
+        tables, indexes = MemoryStore._expected_schema()
+        present = {
+            (row[0], row[1]) for row in connection.execute(
+                "SELECT type, name FROM main.sqlite_master "
+                "WHERE type IN ('table', 'index')")
+        }
+        if any(("table", name) not in present for name in tables):
+            return False
+        if any(("index", name) not in present for name in indexes):
+            return False
+        for name, expected in tables.items():
+            have = {c[1] for c in connection.execute(
+                'PRAGMA main.table_info("{}")'.format(name))}
+            if not expected <= have:
+                return False
+        return True
+
+    def _initialize(self) -> None:
+        # Opening a store that is already current takes no write lock, so a
+        # process that starts while another holds the write lock still opens.
+        with closing(self._connect()) as connection:
+            current = self._schema_is_current(connection)
+        if not current:
+            self._migrate()
+        self._finish_pending_pad_deletions()
+        self._ready = True
+
+    def _migrate(self) -> None:
+        tables, indexes = self._TABLES, self._INDEXES
         with self._transaction() as connection:
             for statement in tables:
                 connection.execute(statement)
@@ -814,29 +949,11 @@ class MemoryStore:
                 row["name"]
                 for row in connection.execute("PRAGMA table_info(memories)")
             }
-            for column in ("channel", "speaker"):
+            for column, definition in self._MEMORY_MIGRATION_COLUMNS:
                 if column not in columns:
                     connection.execute(
-                        "ALTER TABLE memories ADD COLUMN {} TEXT".format(column)
+                        "ALTER TABLE memories ADD COLUMN {} {}".format(column, definition)
                     )
-            if "asserted_as_admin" not in columns:
-                connection.execute(
-                    "ALTER TABLE memories ADD COLUMN asserted_as_admin INTEGER NOT NULL DEFAULT 0"
-                )
-            if "fact_subject" not in columns:
-                connection.execute("ALTER TABLE memories ADD COLUMN fact_subject TEXT")
-            if "asserted_as_delegate" not in columns:
-                connection.execute(
-                    "ALTER TABLE memories ADD COLUMN asserted_as_delegate INTEGER NOT NULL DEFAULT 0"
-                )
-            if "stale_at" not in columns:
-                connection.execute("ALTER TABLE memories ADD COLUMN stale_at TEXT")
-            if "has_sources" not in columns:
-                connection.execute(
-                    "ALTER TABLE memories ADD COLUMN has_sources INTEGER NOT NULL DEFAULT 0"
-                )
-            if "pruned_at" not in columns:
-                connection.execute("ALTER TABLE memories ADD COLUMN pruned_at TEXT")
             if version < 2:
                 # Keys were unique across the whole store; the index is
                 # rebuilt below to cover only memories without a channel.
@@ -1259,12 +1376,25 @@ class MemoryStore:
                 dependents = [
                     row[0] for row in connection.execute(affected, (message_id,))
                 ]
-                connection.execute("DELETE FROM keys.pads WHERE id = ?", ("s:" + message_id,))
+                # The pads sit in another file, and in WAL mode one commit over
+                # two files is atomic per file only. So the main commit records
+                # what is owed and the pads go afterwards (see
+                # _finish_pending_pad_deletions); no pad is touched in here.
+                owed = ["s:" + message_id]
                 for memory_id in dependents:
-                    connection.execute(
-                        "DELETE FROM keys.pads WHERE id = ? OR id LIKE ?",
-                        ("m:" + memory_id, "v:" + memory_id + ":%"),
+                    owed.append("m:" + memory_id)
+                    owed.extend(
+                        row[0] for row in connection.execute(
+                            "SELECT id FROM keys.pads WHERE id LIKE ?",
+                            ("v:" + memory_id + ":%",),
+                        )
                     )
+                connection.executemany(
+                    "INSERT OR IGNORE INTO pending_pad_deletions (pad_id) VALUES (?)",
+                    [(pad_id,) for pad_id in owed],
+                )
+        if self.key_path is not None:
+            self._finish_pending_pad_deletions()
         if self.checkpoint_after_retraction:
             try:
                 self._checkpoint_wal()

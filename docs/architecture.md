@@ -6,7 +6,7 @@ write. Rules and their rationale are in the guide pages
 [channels and viewers](guide/channels_and_viewers.md),
 [evaluation](guide/evaluation.md)) and, for the multi-user design, in the
 [design document](multi_user_memory_review.md). This
-page describes the system as built at schema version 8.
+page describes the system as built at schema version 9.
 
 ## Contents
 
@@ -134,8 +134,11 @@ flowchart LR
 
 ## Data model
 
-Schema version 8, stored in SQLite's `user_version`. Opening an older database
-upgrades it in place.
+Schema version 9, stored in SQLite's `user_version`. Opening an older database
+upgrades it in place. Opening a database whose schema is already current takes
+no write lock: the store checks the version and every expected table, index
+and column first, and runs the setup under `BEGIN IMMEDIATE` only when
+something is missing or owed pad deletions need finishing.
 
 | Table | Holds | Notes |
 | --- | --- | --- |
@@ -404,11 +407,13 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 | Private retention and read transactions | `test_per_viewer_retention.py`, `test_private_retention_races.py`, `test_shared_access_transactions.py`, `test_private_retention_scale.py`, `test_private_retention_socket.py` |
 | EverMemBench loader, control, audience test and retrieval draft | `test_evermembench.py`, `test_evermembench_audience.py`, `test_evermembench_retrieval.py` |
 | SocialMemBench loader and control | `test_socialmembench.py` |
-| Process workers, n-gram embedder in workers, worker death, shared revocation, large keyed pruning | `test_process_server.py`, `test_process_server_ngram.py`, `test_worker_death.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
-| Erasure and crash consistency | `test_wal_checkpoint.py`, `test_crash_consistency.py` |
+| Process workers, n-gram embedder in workers, worker death, shared revocation, large keyed pruning | `test_process_server.py`, `test_process_server_ngram.py`, `test_worker_death.py`, `test_worker_boot_lock.py`, `test_client_errors.py`, `test_serve_sigterm.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
+| Erasure, crash consistency and store opening | `test_wal_checkpoint.py`, `test_crash_consistency.py`, `test_pending_pad_deletions.py`, `test_store_open_lock.py` |
 | Store-equivalence experiments (exploratory) | `test_store_equivalence_synthetic.py`, `test_store_equivalence_holdout.py`, `test_store_equivalence_robust.py` |
 | AI-agent consensus pilot tooling (exploratory; not human labels) | `test_longmemeval_agent_consensus_eval.py`, `test_longmemeval_export_consensus.py`, `test_longmemeval_adjudicate_ballots.py`, `test_longmemeval_adjudicate_paraphrases.py`, `test_longmemeval_agent_reworded_disputes.py`, `test_consensus_normalization_apply.py`, `test_readiness_audit_round2.py`, `test_reproduce_followup.py` |
+| Review packet re-blinding (tooling; running it for reviewers is the owner's job) | `test_reblind_review_packets.py` |
 | Evaluation harness and conversion | `test_eval.py`, `test_longmemeval.py`, `test_longmemeval_v3.py`, `test_longmemeval_v3_experiment.py`, `test_longmemeval_detector_baselines.py`, `test_experiment_statistics.py`, `test_update_detection.py` |
+| LongMemEval experiments on real text (shared workspaces, retraction, reworded store, history retrieval) | `test_longmemeval_shared_workspace.py`, `test_longmemeval_retraction.py`, `test_longmemeval_reworded_store.py`, `test_longmemeval_history_retrieval.py` |
 | Channels, viewers, writers, sources | `test_audience.py`, `test_claim_resolution.py` |
 | Disputes, who-knows, encryption, rebuild | `test_disputes_who_knows.py`, `test_encryption_and_rebuild.py` |
 | Tokens, sessions, the server, detection | `test_auth_server.py`, `test_server_faults.py`, `test_detection.py` |
@@ -455,11 +460,17 @@ injected fault is detected, so a passing experiment means something.
   old plaintext in a live WAL until a truncate checkpoint;
   `checkpoint_after_retraction=True` (off by default) runs that checkpoint after
   each retraction, best effort.
-- Crash atomicity of keyed retraction in WAL mode. A retraction spans the main
-  database and the attached key file; in WAL mode SQLite commits them
-  separately, and `tests/test_crash_consistency.py` saw a kill during commit
-  leave the text retracted but the pads in place. Rollback-journal mode, the
-  default, held at every kill point.
+- Atomic pad destruction in the retraction commit itself. Since schema
+  version 9 a retraction's commit writes only the main database: it replaces
+  the texts and records the owed pad ids in `pending_pad_deletions`. The pads
+  are deleted from the key file in a second commit, and the records are removed
+  in a third. Every store open and every outermost write transaction finishes
+  owed deletions first. Until then, after a crash, the pads stay in the key
+  file. If the pad step fails (for example, the database stays locked),
+  `retract_message` raises although the retraction itself committed.
+  `tests/test_crash_consistency.py` checks every kill point and racy kills
+  during COMMIT in both journal modes after a reopen, and a fault control that
+  skips recovery leaves torn states.
 - Authentication for the CLI, which stays an administrative tool. Persistent
   token revocation is built: with `revocation_path` (`serve --revocations`) the
   authority checks a shared SQLite table on every request, and the trusted

@@ -5,14 +5,20 @@ of the write transaction (k = 1 .. N+1; N is the COMMIT statement, N+1 is
 just after COMMIT returned). The parent reopens the files and checks that the
 state is entirely "before" or entirely "after". Both rollback-journal
 ("delete") and WAL modes are covered. A deliberately non-atomic variant (the
-pad deletion moved into a second transaction) must be flagged as a mix, which
-shows the checker can fail.
+recording of the owed pad deletions moved into a second transaction) must be
+flagged as a mix, which shows the checker can fail.
+
+Pad deletions are finished after the main commit (the main database holds
+pending_pad_deletions rows until the pads are gone). A killed process can
+leave them unfinished; reopening the store finishes them, so every check runs
+after a reopen. A fault control that skips that recovery must show torn
+states.
 
 Statement-level kills cannot land inside COMMIT, so a separate racy probe
 kills when the files first change after COMMIT starts. In WAL mode a main +
-ATTACHed database commit is atomic per file only; that probe reports (but
-does not assert) torn states, and a deterministic simulation of the torn
-file pair shows the checker flags it.
+ATTACHed database commit is atomic per file only, so the retraction never
+writes both files in one commit; the probe asserts no torn state remains in
+either mode after a reopen, and reports how often recovery had work to do.
 """
 
 from __future__ import annotations
@@ -25,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import closing
 from pathlib import Path
 
@@ -58,15 +65,21 @@ def trace(sql):
     tick()
 
 class Splitter:
-    """Test-only fault: commit before the first pad deletion."""
+    """Test-only fault: commit before the owed pad deletions are recorded."""
     def __init__(self, conn):
         self.conn, self.done = conn, False
-    def execute(self, sql, *a):
-        if not self.done and sql.lstrip().startswith("DELETE FROM keys.pads"):
+    def _split(self, sql):
+        if not self.done and sql.lstrip().startswith(
+                "INSERT OR IGNORE INTO pending_pad_deletions"):
             self.done = True
             self.conn.execute("COMMIT")
             self.conn.execute("BEGIN IMMEDIATE")
+    def execute(self, sql, *a):
+        self._split(sql)
         return self.conn.execute(sql, *a)
+    def executemany(self, sql, *a):
+        self._split(sql)
+        return self.conn.executemany(sql, *a)
     def __getattr__(self, name):
         return getattr(self.conn, name)
 
@@ -154,10 +167,15 @@ def run_child(fx: dict, work: Path, **extra) -> subprocess.CompletedProcess:
                           env=env, capture_output=True, text=True, timeout=60)
 
 
-def inspect(fx: dict, work: Path) -> dict:
-    """Reopen as a user would (store attaches both files) and read raw state."""
+def inspect(fx: dict, work: Path, recover: bool = True) -> dict:
+    """Reopen as a user would (store attaches both files) and read raw state.
+
+    The reopen recovers a hot journal and finishes owed pad deletions; with
+    recover=False the second step is skipped (fault control only).
+    """
     db, keys = str(work / "main.sqlite3"), str(work / "keys.sqlite3")
-    store = MemoryStore(db, key_path=keys)  # recovers any hot journal
+    with mock.patch.object(MemoryStore, "skip_pad_recovery", not recover):
+        store = MemoryStore(db, key_path=keys)
     out = {}
     with closing(sqlite3.connect(db)) as c:
         c.execute("ATTACH DATABASE ? AS keys", (keys,))
@@ -183,6 +201,8 @@ def inspect(fx: dict, work: Path) -> dict:
         out["pad_keeper"] = ("m:" + fx["keeper"]) in pads
         out["memory_ids"] = {r[0] for r in c.execute("SELECT id FROM memories")}
         out["m_pads"] = {p[2:] for p in pads if p.startswith("m:")}
+        out["pending"] = c.execute(
+            "SELECT count(*) FROM pending_pad_deletions").fetchone()[0]
         out["carol_rows"] = c.execute(
             "SELECT count(*) FROM viewer_access WHERE member_id = 'carol'").fetchone()[0]
     out["readable"] = {}
@@ -198,6 +218,8 @@ def classify_retraction(fx: dict, s: dict) -> str:
     if s["integrity"] != ("ok", "ok"):
         return "MIX: integrity %r" % (s["integrity"],)
     deps = fx["deps"]
+    if s["pending"]:
+        return "MIX: %d pending pad deletions left" % s["pending"]
     flags = {
         "message_retracted": s["message_retracted"],
         "text_marker": all(s["text_marker"].values()),
@@ -305,13 +327,17 @@ class CrashConsistency(unittest.TestCase):
                                 **self.retract_extra(mode))
             bad = {k: v for k, v in res.items() if v.startswith("MIX")}
             self.assertEqual(bad, {}, "mode=%s N=%d" % (mode, n))
-            self.assertTrue(all(res[k] == "before" for k in range(1, n)), res)
-            self.assertEqual(res[n], "after")  # kill just after COMMIT returned
+            # Before COMMIT returns: before. Afterwards: after (the reopen
+            # finishes the pad deletions). Never back to "before".
+            order = [res[k] for k in range(1, n + 1)]
+            self.assertEqual(order, sorted(order, key=("before", "after").index), res)
+            self.assertEqual(order[0], "before")
+            self.assertEqual(order[-1], "after")  # kill just after COMMIT returned
 
     def test_fault_control_split_transaction_is_detected(self):
         for mode in MODES:
             n, res = self.sweep(mode, "retract", classify_retraction, split=True,
-                                tail=14, **self.retract_extra(mode))
+                                tail=30, **self.retract_extra(mode))
             mixes = [k for k, v in res.items() if v.startswith("MIX")]
             self.assertTrue(mixes, "checker failed to flag non-atomic variant: %r" % res)
 
@@ -346,29 +372,67 @@ class CrashConsistency(unittest.TestCase):
             self.assertEqual(res[n], "after")
             self.assertIn("before", res.values())
 
+    def racy_run(self, mode, recover):
+        fx, work = self.fresh(mode)
+        proc = run_child(fx, work, op="retract", k=0, racy=True,
+                         **self.retract_extra(mode))
+        before = inspect(fx, work, recover=False) if recover else None
+        s = inspect(fx, work, recover=recover)
+        return proc, classify_retraction(fx, s), before
+
     def test_racy_kill_during_commit(self):
-        """Kill on the first file change after COMMIT starts (best effort)."""
+        """Kill on the first file change after COMMIT starts (best effort).
+
+        After a reopen no torn state may remain, in either journal mode.
+        """
         tries = int(os.environ.get("CRASH_RACY_TRIES", "12"))
         summary, mixes = {}, []
         for mode in MODES:
-            seen = {"before": 0, "after": 0, "MIX": 0, "survived": 0}
+            seen = {"before": 0, "after": 0, "MIX": 0, "survived": 0,
+                    "needed_recovery": 0}
             for _ in range(tries):
                 fx, work = self.fresh(mode)
                 proc = run_child(fx, work, op="retract", k=0, racy=True,
                                  **self.retract_extra(mode))
+                # Peek without recovery on a copy to count how often it mattered.
+                peek = self.tmp / (work.name + "-peek")
+                shutil.copytree(work, peek)
+                raw = classify_retraction(fx, inspect(fx, peek, recover=False))
                 verdict = classify_retraction(fx, inspect(fx, work))
                 if proc.returncode == 0:
                     seen["survived"] += 1
+                if raw.startswith("MIX"):
+                    seen["needed_recovery"] += 1
                 seen[verdict.split(":")[0]] += 1
                 if verdict.startswith("MIX"):
                     mixes.append((mode, verdict))
-                # Corruption is never acceptable in either mode.
                 self.assertNotIn("integrity", verdict)
-                if mode == "delete":
-                    self.assertFalse(verdict.startswith("MIX"), verdict)
+                self.assertFalse(verdict.startswith("MIX"), (mode, verdict))
             summary[mode] = seen
-        print("racy commit probe (tries=%d): %r mixes=%r" % (tries, summary, mixes), file=sys.stderr)
+        print("racy commit probe (tries=%d): %r mixes=%r" % (tries, summary, mixes),
+              file=sys.stderr)
 
+    def test_fault_control_without_recovery_leaves_torn_state(self):
+        """Skipping the reopen's recovery must be flagged, so the check can fail."""
+        tries = int(os.environ.get("CRASH_RACY_TRIES", "12"))
+        # Deterministic: killed right after COMMIT returned, before the pads go.
+        for mode in MODES:
+            fx, work = self.fresh(mode)
+            n = json.loads(run_child(fx, work, op="retract", k=0,
+                                     **self.retract_extra(mode)).stdout)["n"]
+            fx, work = self.fresh(mode)
+            proc = run_child(fx, work, op="retract", k=n, **self.retract_extra(mode))
+            self.assertEqual(proc.returncode, -9)
+            torn = classify_retraction(fx, inspect(fx, work, recover=False))
+            self.assertTrue(torn.startswith("MIX"), (mode, torn))
+            self.assertEqual(classify_retraction(fx, inspect(fx, work)), "after")
+        # Racy, WAL mode: how often a no-recovery reopen sees a torn state.
+        torn = 0
+        for _ in range(tries):
+            _, verdict, _ = self.racy_run("wal", recover=False)
+            torn += verdict.startswith("MIX")
+        print("no-recovery racy WAL probe: torn %d/%d" % (torn, tries), file=sys.stderr)
+        self.assertGreater(torn, 0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -277,13 +277,19 @@ plain text until they are rewritten. Standard library only. In the retraction
 experiment no copy made before a retraction yielded retracted text with the key
 file (500 of 500 trials); without destroying the pads, every copy did.
 
-Keep a keyed store in SQLite's default rollback-journal mode. In WAL mode a
-transaction that spans the main database and the attached key file is atomic
-for each file but not for both, and a crash test
-([`tests/test_crash_consistency.py`](../../tests/test_crash_consistency.py)) that killed
-the process during a retraction's commit left the text retracted but the pads in
-place in 1 of 12 and 1 of 40 attempts. It never did so in rollback-journal mode.
-A fix has not been chosen yet.
+In WAL mode a transaction that spans the main database and the attached key
+file is atomic for each file but not for both. An earlier crash test killed the
+process during a retraction's commit and found the text retracted but the pads
+kept in 1 of 12 and 1 of 40 attempts. Since schema version 9 the retraction
+commits first, together with a record of the pads it owes, and the pads are
+destroyed right afterwards. If the process dies in between, the retracted text
+is already gone, and the pads are destroyed the next time the store is opened
+or written to; until then they remain in the key file, so keep it private. A
+store opened without its key file keeps the record and finishes on the next
+keyed open. With recovery,
+[`tests/test_crash_consistency.py`](../../tests/test_crash_consistency.py)
+found no torn state in either journal mode (40 racy kills per run, three runs
+on each Python version tested).
 
 ### Authentication and the local server
 
@@ -317,13 +323,19 @@ refuses a revocation file that does not exist (pass `--create` to start one), so
 a mistyped path cannot silently drop earlier revocations. If the file goes
 missing while the server runs, every request is refused with "internal error".
 
+To stop a local server, press Ctrl-C or send SIGTERM (`kill <pid>`), in either
+single-process or worker mode. Both remove the socket file and exit with status
+0; SIGTERM also works for a server started as a background job, where Ctrl-C
+(SIGINT) is ignored. SIGKILL leaves the socket file behind, and a later `serve`
+on the same path refuses to start ("socket path already exists") until you
+delete it.
+
 If the server closes the connection without a complete reply (for example, a
 worker was killed), the client raises `ServerClosedError`, a `ConnectionError`.
-The outcome of that request is unknown, so do not blindly retry a write. Known
-limitation: opening a store takes SQLite's write lock briefly, so a worker that
-starts while another process holds that lock for more than 5 seconds exits, and
-the supervisor then stops the pool. See
-[process workers](../process_workers.md#worker-failure).
+The outcome of that request is unknown, so do not blindly retry a write. A
+store whose schema is current opens without SQLite's write lock, so workers can
+start while another process is writing; a new or older-version database still
+needs the lock. See [process workers](../process_workers.md#worker-failure).
 
 ### Equivalence and update detection
 
