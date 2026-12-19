@@ -1,5 +1,7 @@
 # Exploratory review of structurally aligned evidence cases
 
+**Frozen on 2026-12-19 by the project owner.** No further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. Labels for detector work will come from the human review of the [re-blinded packets](packet_reblinding.md).
+
 Four independent AI-agent ballots were compared using the frozen formatting
 rule in `experiments/consensus_normalization_rule.json`. Fourteen unresolved
 cases have at least three supported, determinate judgments with the same

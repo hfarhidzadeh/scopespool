@@ -1445,7 +1445,10 @@ Stages, cheapest first:
     found four determinate questions in the agent consensus candidate, below
     the gate of 60 questions, 20 positives and 20 negatives, so no split was
     made. This is not human review and gives no labels or ground truth. The
-    human review is still pending. See
+    project owner froze the pilot on 2026-12-19: there will be no further
+    AI-agent ballots or adjudication rounds, and no detector splitting or
+    tuning on AI-agent labels. The human review of the
+    [re-blinded packets](packet_reblinding.md) is still pending. See
     [readiness](agent_consensus_readiness_2026-12-14.md) ·
     [ballot comparison](paraphrase_agent_comparison.md)
   - **GroupMemBench** publishes the question, answer, asker ID and question ID

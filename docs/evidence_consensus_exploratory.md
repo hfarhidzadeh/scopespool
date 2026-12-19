@@ -1,5 +1,7 @@
 # Exploratory LongMemEval agent consensus
 
+**Frozen on 2026-12-19 by the project owner.** No further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. Labels for detector work will come from the human review of the [re-blinded packets](packet_reblinding.md).
+
 Generated December 13, 2026 from two independent AI-agent ballots and the pinned LongMemEval S source. This is an exploratory candidate, not human adjudication, validated ground truth, or a replacement for the historical annotation snapshot.
 
 ## Validation and counts

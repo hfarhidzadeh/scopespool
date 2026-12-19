@@ -1,5 +1,7 @@
 # Detector readiness audit of the second-round candidate
 
+**Frozen on 2026-12-19 by the project owner.** No further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. Labels for detector work will come from the human review of the [re-blinded packets](packet_reblinding.md).
+
 The December 14 exploratory AI-agent candidate contains nine eligible cases,
 including six supersession-positive and three negative cases, in nine families.
 Sixty-one of the 70 cases remain unresolved or excluded. The candidate does

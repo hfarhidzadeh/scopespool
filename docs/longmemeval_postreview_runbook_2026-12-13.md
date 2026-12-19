@@ -1,5 +1,7 @@
 # LongMemEval runbook after independent review
 
+**Hand-out note (2026-12-19):** reviewers receive the re-blinded copies made by `experiments/reblind_review_packets.py`, not the original packets named here (see [re-blinded review packets](packet_reblinding.md)). Map each returned ballot back with `--map-back` before running the adjudication scripts, which take the original manifests and reviewer ZIP.
+
 This runbook starts only after both independent reviewer ballots exist. Keep the
 review packets, coordinator manifests, ballots, source data and generated
 worksheets in a restricted local study directory; ballots and manifests contain

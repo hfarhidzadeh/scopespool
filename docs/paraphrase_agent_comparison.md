@@ -1,5 +1,7 @@
 # AI-agent paraphrase ballot comparison
 
+**Frozen on 2026-12-19 by the project owner.** No further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. Labels for detector work will come from the human review of the [re-blinded packets](packet_reblinding.md).
+
 This is a workflow and agreement check on two independently generated AI-agent
 pilot ballots. It is not human review, adjudicated ground truth, or a basis for
 reporting model performance. The adjudication tool left every

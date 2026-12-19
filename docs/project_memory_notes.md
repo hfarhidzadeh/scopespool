@@ -1,6 +1,6 @@
 # ScopeSpool project memory notes
 
-Updated 2026-12-18. The post-split retention verification, the Stage C literature corrections, and the open human evidence decisions are recorded below.
+Updated 2026-12-19. The post-split retention verification, the Stage C literature corrections, and the open human evidence decisions are recorded below.
 
 Layout: dated sections, oldest first. Superseded lines are kept and marked "Superseded (date)" with a pointer to what replaced them. Dates come from the text, the linked results, or the commit that added the line.
 
@@ -130,3 +130,8 @@ EverMemBench-Dynamic gives passage coordinates and SocialMemBench gives turn IDs
 - The owner chose the "pad first" fix: with a WAL key file, new pads are committed to the key file before the row, while the main write lock is held. The crash test then found no row without its pad on either Python version. A fault control that restores the single transaction tears again (30% to 75% of racy kills). A kill between the two commits can leave an unused pad, which is never reclaimed. A WAL main file with a rollback-journal key file is still unprotected. There is no schema change. [Pad-first tests](../tests/test_pad_first_writes.py)
 - The approved MiniLM retrieval run finished on 2026-12-18, with all four controls passing. Under the pre-registered rule, the MiniLM hybrid showed no clear effect against lexical search (+0.005, interval -0.002 to +0.011). Links with MiniLM showed no clear effect (-0.001). Against the n-gram hybrid, MiniLM was classified as helps (+0.024, interval +0.016 to +0.031). The lexical and n-gram configurations reproduce the first run question for question. What these results mean for the design is the owner's call. [Report](../experiments/results/evermembench_retrieval_minilm.md) · [EverMemBench](evermembench.md#minilm-retrieval-run-2026-12-18)
 - Five unclosed SQLite connections in three test files were closed; the full suite on Python 3.14 now reports no unclosed-database warnings.
+
+## 2026-12-19 Review preparation
+
+- The project owner froze the AI-agent ballot pilot. There will be no further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. The unmerged branch `codex/scopespool-duration-adjudication`, which adds another AI-agent adjudication round, was not merged. Detector labels will come from the human review.
+- The [evidence packet audit](evidence_packet_audit_2026-12-13.md), the [paraphrase packet audit](paraphrase_packet_audit_2026-12-13.md) and the [post-review runbook](longmemeval_postreview_runbook_2026-12-13.md) were merged from `codex/scopespool-review-prep`. Each now notes that reviewers receive [re-blinded packets](packet_reblinding.md), and that returned ballots are mapped back before the adjudication scripts run.

@@ -1,5 +1,7 @@
 # Readiness gate for exploratory agent consensus
 
+**Frozen on 2026-12-19 by the project owner.** No further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. Labels for detector work will come from the human review of the [re-blinded packets](packet_reblinding.md).
+
 The exact-agreement candidate has four determinate questions: one current,
 one both, one latest-event, and one context. It has one supersession-positive
 case and three negatives. These observations can support only descriptive

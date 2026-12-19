@@ -1,5 +1,7 @@
 # AI-agent consensus answer-format sensitivity
 
+**Frozen on 2026-12-19 by the project owner.** No further AI-agent ballots or adjudication rounds, and no detector splitting or tuning on AI-agent labels. Labels for detector work will come from the human review of the [re-blinded packets](packet_reblinding.md).
+
 This analysis uses the four existing AI-agent ballots and preserves their
 provisional provenance. The baseline round-two candidate has nine included
 cases and 61 unresolved or excluded cases. Four included cases carry the

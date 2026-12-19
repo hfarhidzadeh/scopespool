@@ -80,6 +80,10 @@ the coordinator manifests. Every reviewer may receive the same re-blinded copy
 Use `--seed` only in tests: it makes the IDs predictable and the tool warns when
 it is used.
 
+The steps after both ballots return (validation, coordinator decisions, the
+frozen annotation snapshot and the reruns) are in the
+[post-review runbook](longmemeval_postreview_runbook_2026-12-13.md).
+
 After a reviewer returns a filled ballot, map it back and run the existing
 adjudication scripts unchanged, with the original manifests (and the original
 reviewer ZIP for paraphrases):

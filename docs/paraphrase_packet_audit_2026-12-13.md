@@ -1,5 +1,7 @@
 # Paraphrase review packet audit
 
+**Hand-out note (2026-12-19):** reviewers receive the re-blinded copies made by `experiments/reblind_review_packets.py`, not the original packets named here (see [re-blinded review packets](packet_reblinding.md)). Map each returned ballot back with `--map-back` before running the adjudication scripts, which take the original manifests and reviewer ZIP.
+
 Audited the local packet prepared on December 13, 2026. No claim-equivalence judgments were made.
 
 ## Integrity checks
