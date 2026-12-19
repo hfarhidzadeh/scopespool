@@ -291,13 +291,15 @@ keyed open. With recovery,
 found no torn state in either journal mode (40 racy kills per run, three runs
 on each Python version tested).
 
-Writes are not yet covered the same way. In WAL mode, a crash during the commit
-of a new memory, message or embedding can leave the row committed without its
-pad (55% to 77% of racy kills in
-[`tests/test_crash_keyed_writes.py`](../../tests/test_crash_keyed_writes.py));
-that row then reads as `[unreadable]`. The interrupted call never returns, so
-no acknowledged write is lost. Rollback-journal mode, the default, never tore.
-For a keyed store, prefer rollback-journal mode until this is fixed.
+Writes are covered too. When the key file is in WAL mode, each new pad is
+committed to the key file just before the row that needs it. A crash then
+cannot leave a row without its pad.
+[`tests/test_crash_keyed_writes.py`](../../tests/test_crash_keyed_writes.py)
+found none; before this change, 55% to 77% of racy kills did. A crash between
+the two commits can leave one unused pad, which is harmless and takes a few
+bytes. Rollback-journal mode, the default, writes in one transaction and never
+tore. One mix is still unprotected: a main database in WAL mode with a key file
+in rollback-journal mode. Use the same journal mode for both files.
 
 ### Authentication and the local server
 

@@ -11,12 +11,19 @@ two files is atomic per file only, so a kill during COMMIT may leave:
 Paths measured: add_memory ("m:" pads), add_message ("s:" pads) and the lazy
 embedding pass (_embed_missing, "v:" pads for sealed vectors).
 
+The fix is "pad first": with a WAL key file the new pads are committed to it
+just before the main commit, while the main write lock is held. A kill then
+leaves the write absent (possibly with an unused pad, "orphan") or complete.
+The test-only switch MemoryStore.single_transaction_writes restores the old
+single transaction; the fault control below must show the tear again.
+
 A child process is SIGKILLed at every statement (sweep) and on the first file
 changes after COMMIT starts (racy; CRASH_RACY_TRIES, default 40). The parent
 reopens the store, then classifies the raw state. Counts are printed. What is
 asserted: integrity_check is ok after every kill, and rollback-journal mode
-never tears. WAL tears are recorded, not asserted either way. Planted-fault
-controls show the classifier sees each class.
+never tears. In WAL mode no "unreadable" state may remain (orphans are
+counted and printed, not asserted). Planted-fault controls show the classifier
+sees each class, and the single-transaction control shows the WAL tear.
 """
 
 from __future__ import annotations
@@ -48,6 +55,8 @@ from dynmemory.embeddings import NGramHashEmbedder
 args = json.loads(sys.argv[1])
 db, keys, op, k = args["db"], args["keys"], args["op"], args["k"]
 racy, nth = args.get("racy", False), args.get("nth", 1)
+if args.get("legacy"):
+    MemoryStore.single_transaction_writes = True
 state = {"n": 0, "commit": False}
 orig = MemoryStore._transaction
 
@@ -216,6 +225,9 @@ class CrashKeyedWrites(unittest.TestCase):
         self.assertNotEqual(verdict, "CORRUPT", (op, mode, kind))
         if mode == "delete":
             self.assertNotIn(verdict, TEAR, (op, mode, kind))
+        else:
+            self.assertNotIn(verdict, ("unreadable", "unreadable+orphan"),
+                             (op, mode, kind))
 
     def test_modes_are_what_we_set(self):
         for mode in MODES:
@@ -290,6 +302,23 @@ class CrashKeyedWrites(unittest.TestCase):
                     verdict = classify(op, self.base[mode], inspect(work))
                     self.record(op, mode, "sweep", verdict,
                                 "RETURNED" in proc.stdout)
+
+    def test_fault_control_single_transaction_tears_in_wal(self):
+        """The old single-transaction write must tear again, so the test can fail."""
+        tries = int(os.environ.get("CRASH_RACY_TRIES", "40"))
+        counts = {}
+        for op in OPS:
+            counts[op] = Counter()
+            for i in range(tries):
+                work = self.fresh("wal")
+                run_child(work, op=op, k=0, racy=True, nth=1 + i % 3, legacy=True)
+                counts[op][classify(op, self.base["wal"], inspect(work))] += 1
+        torn = {op: c["unreadable"] + c["unreadable+orphan"]
+                for op, c in counts.items()}
+        print("FAULT CONTROL (single transaction, wal, %d tries): %s" % (
+            tries, {op: dict(c) for op, c in counts.items()}), file=sys.stderr)
+        for op in ("add", "msg"):
+            self.assertGreater(torn[op], 0, counts[op])
 
     def reads_unreadable(self, work: Path, op: str) -> bool:
         """Cross-check through the public API that the new text reads as lost."""

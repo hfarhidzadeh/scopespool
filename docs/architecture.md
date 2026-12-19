@@ -223,6 +223,17 @@ authority and write time, and supersedes it.
 fresh pad of random bytes in the key file, and each read opens it. Retraction
 deletes the pads of the message and its dependent memories.
 
+When the key file is in WAL mode, a write commits its pads first ("pad
+first"). It takes the main write lock with a statement that changes nothing,
+so the key file stays unlocked. It then commits the new pads to the key file
+over a second connection, and only after that commits the sealed rows. A kill
+leaves the write absent or complete, never a row without its pad. A kill
+between the two commits leaves an orphan pad: random bytes that no row uses.
+Message and memory pad ids are fresh uuids. An embedding whose row and pad
+already exist is never sealed again, so committing a pad first never replaces
+one that a committed row needs. With a rollback-journal key file the write
+stays one transaction, which is atomic across both files.
+
 ## Read path
 
 `search(query, kind=None, limit=10, viewers=None)` works in this order:
@@ -380,7 +391,7 @@ a Markdown and JSON report to `experiments/results/`.
 | `private_retention_socket.py` | The same end to end through the authenticated socket server |
 | `evermembench_control.py` | Does the EverMemBench loader key every evidence reference correctly (canary control)? |
 | `evermembench_audience.py` | Do group boundaries hold on EverMemBench's multi-group histories (FULL vs VISIBLE noninterference, with a power control and a leak fault)? |
-| `evermembench_retrieval.py` | Draft, not run: do hybrid search and links change cited-evidence retrieval on EverMemBench? |
+| `evermembench_retrieval.py` | Do hybrid search and links change cited-evidence retrieval on EverMemBench? Approved runs: n-gram hybrid (rule dated 2026-11-26) and MiniLM hybrid (2026-12-18); see [EverMemBench](evermembench.md#retrieval-experiment). |
 | `socialmembench_control.py` | Does the SocialMemBench loader key every evidence anchor to the right turn (canary control)? |
 | `socialmembench_departed.py` | Does a departed member lose access to the turns cited by the departed-member questions? |
 | `socialmembench_retrieval.py` | Do within-session links change question-text retrieval (approved rule, one recorded run)? |
@@ -405,10 +416,10 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 | --- | --- |
 | Store, CLI, embeddings, links | `test_store.py`, `test_cli.py`, `test_embeddings.py`, `test_link_carryover.py`, `test_lean_scan.py`, `test_store_speedups.py`, `test_prune_details.py`, `test_reference_guard.py` |
 | Private retention and read transactions | `test_per_viewer_retention.py`, `test_private_retention_races.py`, `test_shared_access_transactions.py`, `test_private_retention_scale.py`, `test_private_retention_socket.py` |
-| EverMemBench loader, control, audience test and retrieval draft | `test_evermembench.py`, `test_evermembench_audience.py`, `test_evermembench_retrieval.py` |
+| EverMemBench loader, control, audience test and retrieval | `test_evermembench.py`, `test_evermembench_audience.py`, `test_evermembench_retrieval.py` |
 | SocialMemBench loader and control | `test_socialmembench.py` |
 | Process workers, n-gram embedder in workers, worker death, shared revocation, large keyed pruning | `test_process_server.py`, `test_process_server_ngram.py`, `test_worker_death.py`, `test_worker_boot_lock.py`, `test_client_errors.py`, `test_serve_sigterm.py`, `test_revocation_hardening.py`, `test_prune_large_keyed.py` |
-| Erasure, crash consistency and store opening | `test_wal_checkpoint.py`, `test_crash_consistency.py`, `test_pending_pad_deletions.py`, `test_store_open_lock.py`, `test_crash_keyed_writes.py` |
+| Erasure, crash consistency and store opening | `test_wal_checkpoint.py`, `test_crash_consistency.py`, `test_pending_pad_deletions.py`, `test_store_open_lock.py`, `test_crash_keyed_writes.py`, `test_pad_first_writes.py` |
 | Store-equivalence experiments (exploratory) | `test_store_equivalence_synthetic.py`, `test_store_equivalence_holdout.py`, `test_store_equivalence_robust.py` |
 | AI-agent consensus pilot tooling (exploratory; not human labels) | `test_longmemeval_agent_consensus_eval.py`, `test_longmemeval_export_consensus.py`, `test_longmemeval_adjudicate_ballots.py`, `test_longmemeval_adjudicate_paraphrases.py`, `test_longmemeval_agent_reworded_disputes.py`, `test_consensus_normalization_apply.py`, `test_readiness_audit_round2.py`, `test_reproduce_followup.py` |
 | Review packet re-blinding (tooling; running it for reviewers is the owner's job) | `test_reblind_review_packets.py` |
@@ -471,15 +482,20 @@ injected fault is detected, so a passing experiment means something.
   `tests/test_crash_consistency.py` checks every kill point and racy kills
   during COMMIT in both journal modes after a reopen, and a fault control that
   skips recovery leaves torn states.
-- Crash atomicity of keyed writes in WAL mode. `add_memory`, `add_message` and
-  the embedding pass still write the sealed row to the main database and its
-  pad to the key file in one transaction. In WAL mode a kill during that
-  COMMIT left the row committed without its pad in 55% to 77% of racy kills
-  (`tests/test_crash_keyed_writes.py`, 120 tries per case on each of Python
-  3.9.6 and 3.14); the row then reads as `[unreadable]` and reopening does not
-  repair it. The killed call never returned, so no acknowledged write was
-  lost. Rollback-journal mode, the default, never tore. A fix (commit the pad
-  first) has not been chosen.
+- Two gaps remain in crash atomicity of keyed writes. Pad first (see Write
+  paths) fixed the main WAL case. Before it, a kill during the COMMIT of
+  `add_memory`, `add_message` or the embedding pass left the row without its
+  pad in 55% to 77% of racy kills. With pad first,
+  `tests/test_crash_keyed_writes.py` found no row without its pad. Its fault
+  control restores the single transaction (the test-only
+  `MemoryStore.single_transaction_writes`) and tears again in 30% to 75% of
+  racy kills. The two remaining gaps:
+  - Orphan pads are never reclaimed. Each kill between the two commits leaves
+    one, so the key file grows slightly.
+  - If the main file is in WAL mode but the key file uses a rollback journal,
+    writes stay one transaction and can still tear.
+- Persistence of a pad commit across power loss, as distinct from a process
+  kill, is untested. The kill tests do not cover it.
 - Authentication for the CLI, which stays an administrative tool. Persistent
   token revocation is built: with `revocation_path` (`serve --revocations`) the
   authority checks a shared SQLite table on every request, and the trusted

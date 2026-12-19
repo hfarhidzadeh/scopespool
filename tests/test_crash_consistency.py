@@ -252,11 +252,18 @@ def classify_retraction(fx: dict, s: dict) -> str:
 def classify_add(fx: dict, s: dict) -> str:
     if s["integrity"] != ("ok", "ok"):
         return "MIX: integrity"
-    if s["memory_ids"] != s["m_pads"]:
+    # Pad first (WAL): a pad may exist without its row (an orphan, harmless),
+    # but never a row without its pad.
+    if not s["memory_ids"] <= s["m_pads"]:
         return "MIX: memory rows %d vs pads %d" % (len(s["memory_ids"]), len(s["m_pads"]))
     n_before = len(fx["deps"]) + 1
-    return {n_before: "before", n_before + 1: "after"}.get(
+    verdict = {n_before: "before", n_before + 1: "after"}.get(
         len(s["memory_ids"]), "MIX: unexpected count")
+    if s["m_pads"] != s["memory_ids"]:
+        if verdict != "before" or len(s["m_pads"] - s["memory_ids"]) != 1:
+            return "MIX: unexpected orphan pads"
+        return "before+orphan"
+    return verdict
 
 
 def classify_access(fx: dict, s: dict) -> str:
@@ -362,6 +369,8 @@ class CrashConsistency(unittest.TestCase):
             self.assertEqual({k: v for k, v in res.items() if v.startswith("MIX")}, {})
             self.assertEqual(res[n], "after")
             self.assertIn("before", res.values())
+            if mode == "delete":
+                self.assertNotIn("before+orphan", res.values())
 
     def test_private_access_kill_at_every_statement(self):
         for mode in MODES:

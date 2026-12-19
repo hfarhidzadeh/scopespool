@@ -1409,6 +1409,24 @@ Stages, cheapest first:
     embedder matches spelling, not meaning. See
     [EverMemBench](evermembench.md#retrieval-experiment) ·
     [report](../experiments/results/evermembench_retrieval.md)
+  - **EverMemBench MiniLM retrieval run (2026-12-18):** this run followed the
+    approved [pre-registration](evermembench_minilm_retrieval_preregistration.md)
+    (SHA-256 `40e597ad…`). It used the same 2,212 eligible questions, and all
+    four controls passed (C3: shuffled topic through the MiniLM hybrid,
+    all-required 0.000, coverage 0.008). Changes in all-required@10, with Holm
+    adjustment over the three readings:
+    - MiniLM hybrid against lexical: +0.005 (-0.002 to +0.011), no clear
+      effect.
+    - Links with the MiniLM hybrid: -0.001 (-0.004 to +0.001), no clear
+      effect.
+    - MiniLM hybrid against the n-gram hybrid: +0.024 (+0.016 to +0.031),
+      classified as helps.
+
+    The lexical and n-gram configurations reproduce the first run question
+    for question. Limits: evidence retrieval only, not answer correctness;
+    one model at one threshold. See
+    [EverMemBench](evermembench.md#minilm-retrieval-run-2026-12-18) ·
+    [report](../experiments/results/evermembench_retrieval_minilm.md)
   - **SocialMemBench retrieval and departed-member check (2026-12; runs dated
     2026-11-28):** over 1,031 questions in 43 networks, lexical
     all-required@10 was 0.144, 0.151 with within-session links and 0.141 with
@@ -1471,8 +1489,25 @@ Stages, cheapest first:
     `add_memory`, `add_message` or the embedding pass left a committed row
     without its pad in 55% to 77% of racy kills, so the row reads as
     `[unreadable]`; rollback-journal mode never tore, and no call that had
-    returned lost its write. A fix has not been chosen. See
-    [keyed-write crash test](../tests/test_crash_keyed_writes.py).
+    returned lost its write. The owner chose the "pad first" fix the same day.
+    With a WAL key file, a write takes the main write lock and commits its new
+    pads to the key file, and only then commits the row. No path re-seals a
+    message or memory pad id, because those ids are fresh uuids. The one path
+    that could re-seal an embedding pad, a stale embedding pass, skips a
+    memory whose embedding row and pad already exist. Results:
+    - With the fix, the crash test found no row without its pad: 3 runs per
+      interpreter (40 racy kills per path plus the statement sweep), and one
+      more run each after review. A kill between the two commits leaves one
+      orphan pad: 0 to 3 per 40 racy kills in the one run whose counts were
+      recorded.
+    - A fault control restores the single transaction and tears again in 30%
+      to 75% of racy kills.
+    - No schema change (still version 9).
+    - Still open: orphan pads are never reclaimed, and a WAL main file with a
+      rollback-journal key file still tears.
+
+    See [keyed-write crash test](../tests/test_crash_keyed_writes.py) ·
+    [pad-first tests](../tests/test_pad_first_writes.py).
   - **H1 rerun on Python 3.9.6:** against the committed default report, 0 of
     86 non-float leaves differ, the largest float difference is 5.3e-15
     (limit 1e-12) and the Markdown is byte-identical; the recorded rule

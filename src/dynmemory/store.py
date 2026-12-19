@@ -428,6 +428,9 @@ class MemoryStore:
     _ID_CHUNK = 400
     #: Test-only fault switch: leave owed pad deletions unfinished.
     skip_pad_recovery = False
+    #: Test-only fault switch: write pads inside the row's own transaction
+    #: (the pre-fix behaviour), which can tear in WAL mode.
+    single_transaction_writes = False
     _PRIVATE_RETENTION_DAYS = 90
 
     def __init__(
@@ -562,15 +565,66 @@ class MemoryStore:
                 )
             connection.execute("COMMIT")
 
+    def _pad_first(self, connection: sqlite3.Connection) -> bool:
+        """Does this write commit its pads before its rows?
+
+        Needed when the key file is in WAL mode: a commit over two files is
+        then atomic per file only. Rollback-journal key files keep the single
+        atomic transaction.
+        """
+        if self.key_path is None or self.single_transaction_writes:
+            return False
+        mode = connection.execute("PRAGMA keys.journal_mode").fetchone()[0]
+        return str(mode).lower() == "wal"
+
+    @staticmethod
+    def _begin_write(connection: sqlite3.Connection, pad_first: bool) -> None:
+        if not pad_first:
+            connection.execute("BEGIN IMMEDIATE")
+            return
+        # BEGIN IMMEDIATE would also write-lock the key file, and the pads must
+        # be committed there while this transaction still holds the main lock.
+        # A write statement that changes nothing takes the main write lock only.
+        connection.execute("BEGIN")
+        connection.execute("DELETE FROM main.pending_pad_deletions WHERE 0")
+
+    def _commit_pads(self, pads: list) -> None:
+        """Make these new pads durable in the key file, in their own commit."""
+        connection = sqlite3.connect(self.key_path, timeout=5.0, isolation_level=None)
+        try:
+            # Like every key-file connection: a replaced pad (an orphan's id
+            # reused by a healing vector) is overwritten on disk.
+            connection.execute("PRAGMA secure_delete = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            connection.executemany(
+                "INSERT OR REPLACE INTO pads (id, pad) VALUES (?, ?)", pads
+            )
+            connection.execute("COMMIT")
+        finally:
+            connection.close()
+
+    def _pending_pads(self, connection: sqlite3.Connection) -> Optional[list]:
+        """New pads this write transaction has yet to commit; None when not deferring."""
+        return getattr(self._local, "pending", {}).get(id(connection))
+
     @contextmanager
     def _transaction(self, *, write: bool = True) -> Iterator[sqlite3.Connection]:
         """Run statements in one transaction.
 
         A write transaction takes the write lock before its first read, so
         two writers cannot both read the same state and then both act on it.
+
+        With a WAL key file, new pads are committed to it just before the main
+        commit, while the main write lock is held ("pad first"). A crash then
+        leaves the write absent (maybe with an unused pad) or complete, never
+        a row without its pad.
         """
         with closing(self._connect()) as connection:
-            connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            pad_first = write and self._ready and self._pad_first(connection)
+            if write:
+                self._begin_write(connection, pad_first)
+            else:
+                connection.execute("BEGIN")
             if (
                 write and self._ready and self.key_path is not None
                 and not self._connections()
@@ -582,9 +636,15 @@ class MemoryStore:
                 # Finish them first, in their own transactions.
                 connection.execute("ROLLBACK")
                 self._finish_pending_pad_deletions()
-                connection.execute("BEGIN IMMEDIATE")
+                self._begin_write(connection, pad_first)
             stack = self._connections()
             stack.append(connection)
+            pending: Optional[list] = None
+            if pad_first:
+                pending = []
+                if not hasattr(self._local, "pending"):
+                    self._local.pending = {}
+                self._local.pending[id(connection)] = pending
             try:
                 yield connection
             except BaseException:
@@ -593,6 +653,15 @@ class MemoryStore:
                 raise
             finally:
                 stack.pop()
+                if pad_first:
+                    self._local.pending.pop(id(connection), None)
+            if pending:
+                try:
+                    self._commit_pads(pending)
+                except BaseException:
+                    if connection.in_transaction:
+                        connection.execute("ROLLBACK")
+                    raise
             connection.execute("COMMIT")
 
     def _connections(self) -> list:
@@ -605,15 +674,23 @@ class MemoryStore:
     _SEALED = "enc1:"
     _SEALED_BYTES = b"enc1"
 
+    def _store_pad(self, connection: sqlite3.Connection, key_id: str, pad: bytes) -> None:
+        pending = self._pending_pads(connection)
+        if pending is not None:
+            pending.append((key_id, pad))  # committed just before the row
+        else:
+            connection.execute(
+                "INSERT OR REPLACE INTO keys.pads (id, pad) VALUES (?, ?)",
+                (key_id, pad),
+            )
+
     def _seal(self, connection: sqlite3.Connection, key_id: str, text: str) -> str:
         """Text as stored: encrypted with a fresh one-time pad when keys are on."""
         if self.key_path is None:
             return text
         data = text.encode("utf-8")
         pad = os.urandom(len(data))
-        connection.execute(
-            "INSERT OR REPLACE INTO keys.pads (id, pad) VALUES (?, ?)", (key_id, pad)
-        )
+        self._store_pad(connection, key_id, pad)
         sealed = bytes(left ^ right for left, right in zip(data, pad))
         return self._SEALED + base64.b64encode(sealed).decode("ascii")
 
@@ -667,9 +744,7 @@ class MemoryStore:
         if self.key_path is None or not data:
             return data
         pad = os.urandom(len(data))
-        connection.execute(
-            "INSERT OR REPLACE INTO keys.pads (id, pad) VALUES (?, ?)", (key_id, pad)
-        )
+        self._store_pad(connection, key_id, pad)
         return self._SEALED_BYTES + bytes(left ^ right for left, right in zip(data, pad))
 
     def _open_bytes(self, key_id: str, stored: bytes) -> bytes:
@@ -3502,6 +3577,16 @@ class MemoryStore:
         memory_id: str,
         vector: Optional[array],
     ) -> None:
+        if self._pending_pads(connection) is not None and connection.execute(
+            "SELECT 1 FROM embeddings AS e JOIN keys.pads AS p ON p.id = ? "
+            "WHERE e.memory_id = ? AND e.model = ?",
+            ("v:{}:{}".format(memory_id, self.embedder.name),
+             memory_id, self.embedder.name),
+        ).fetchone():
+            # Already embedded, with its pad in place. Committing a new pad
+            # first would break that row if this transaction then failed, and
+            # only a stale snapshot gets here.
+            return
         # An empty blob records that the text has no usable vector, so it is
         # not re-embedded on every search.
         connection.execute(

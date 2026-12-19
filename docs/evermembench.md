@@ -151,12 +151,61 @@ results whose input or source hashes do not match the current run. A topic's
 work is saved only after that topic finishes; an interruption can still lose
 its unfinished work. Full runs can take several hours on a loaded machine.
 
-A follow-up with a semantic embedder (all-MiniLM-L6-v2) is drafted in
+A follow-up with a semantic embedder (all-MiniLM-L6-v2) is specified in
 [the MiniLM pre-registration](evermembench_minilm_retrieval_preregistration.md).
 The project owner approved it on 2026-12-18, as drafted, with
 sentence-transformers 3.4.1 (pre-registration SHA-256 `40e597ad…`, recorded
-in full with the run). The approved run started on 2026-12-18; its results
-will be added here when it finishes.
+in full with the run).
+
+### MiniLM retrieval run (2026-12-18)
+
+The [approved MiniLM run](../experiments/results/evermembench_retrieval_minilm.md)
+completed all five topics on 2026-12-18. Under the pre-registered rule, the
+outcomes on all-required@10 over the 2,212 eligible questions were:
+
+| Reading | Mean change | 95% interval | p | Holm p | Class under the rule |
+| --- | ---: | --- | ---: | ---: | --- |
+| A: MiniLM hybrid minus lexical | +0.005 | [-0.002, +0.011] | 0.247 | 0.493 | no clear effect |
+| C: MiniLM hybrid with links minus MiniLM hybrid | -0.001 | [-0.004, +0.001] | 0.453 | 0.493 | no clear effect |
+| D: MiniLM hybrid minus n-gram hybrid | +0.024 | [+0.016, +0.031] | <0.0001 | <0.001 | helps |
+
+All four controls passed:
+
+- C0: the canary.
+- C1: the oracle, on 2,212 eligible questions.
+- C2: shuffled topic with lexical search. All-required@10 was 0.000 and
+  coverage@10 0.007.
+- C3: shuffled topic through the MiniLM hybrid. All-required@10 was 0.000 and
+  coverage@10 0.008. The limits for C2 and C3 are 0.02 and 0.10.
+
+The report also gives the cohort, question-type and span tables. As with the
+first run, these are evidence-retrieval measures, not answer correctness.
+
+Checks made after the run:
+
+- The Holm values and the three mean changes were recomputed from the
+  per-question rows.
+- The lexical configuration matches the
+  [first approved run](../experiments/results/evermembench_retrieval.md)
+  question for question.
+- The `ngram` configuration matches that run's n-gram hybrid on all three
+  measures, and again gives -0.019 against lexical. The dataset revision and
+  input hashes are the same as in that run.
+
+The report records:
+
+- The model: weights `f8770195…`, tokenizer `6b26f2fe…` and config
+  `a9499d7c…`, the hashes of the MiniLM audience run.
+- sentence-transformers 3.4.1, transformers 4.46.3, torch 2.2.2 and NumPy
+  1.26.4 on Python 3.11.0, CPU, with maximum sequence length 256.
+- The source hashes of the code at commit `cf281c1`.
+
+The run took 20,209 s. The machine was shared with other heavy work for most
+of the run, so this is not a timing measurement.
+
+The pre-registration's "Command after approval" section still names
+sentence-transformers 2.7.0 "or the version the owner prefers". The owner
+pinned 3.4.1, as recorded in its "Owner decisions" section.
 
 ## Audience test
 

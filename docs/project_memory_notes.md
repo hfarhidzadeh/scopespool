@@ -1,6 +1,6 @@
 # ScopeSpool project memory notes
 
-Updated 2026-12-17. The post-split retention verification, the Stage C literature corrections, and the open human evidence decisions are recorded below.
+Updated 2026-12-18. The post-split retention verification, the Stage C literature corrections, and the open human evidence decisions are recorded below.
 
 Layout: dated sections, oldest first. Superseded lines are kept and marked "Superseded (date)" with a pointer to what replaced them. Dates come from the text, the linked results, or the commit that added the line.
 
@@ -123,8 +123,10 @@ EverMemBench-Dynamic gives passage coordinates and SocialMemBench gives turn IDs
 - A [packet re-blinding tool](packet_reblinding.md) gives review items new random IDs, with the key kept outside the repo. It does not hide item text: all 48 paraphrase pairs appear verbatim, next to the AI-agent pilot labels, in a committed file, and all 70 evidence questions appear in other committed files. Reviewers should work without repository access. Running it for reviewers is the owner's job.
 - A [draft design note](cross_key_conflicts.md) lists options for detecting conflicts between memories with different keys; no design is chosen.
 
-## 2026-12-18 MiniLM approval and keyed-write crash check
+## 2026-12-18 MiniLM run and keyed-write crash fix
 
 - The project owner approved the [MiniLM retrieval pre-registration](evermembench_minilm_retrieval_preregistration.md) as drafted, with sentence-transformers 3.4.1. The smoke check passed all four controls (C3 coverage 0.026 against a 0.10 limit); the approved run started on 2026-12-18 with the same package versions and model hashes as the recorded MiniLM audience run.
-- In WAL mode with a key file, a kill during the commit of `add_memory`, `add_message` or the embedding pass left a committed row without its pad in 55% to 77% of racy kills; rollback-journal mode never tore, and no call that had returned lost its write. A fix has not been chosen. [Keyed-write crash test](../tests/test_crash_keyed_writes.py)
+- In WAL mode with a key file, a kill during the commit of `add_memory`, `add_message` or the embedding pass left a committed row without its pad in 55% to 77% of racy kills; rollback-journal mode never tore, and no call that had returned lost its write. [Keyed-write crash test](../tests/test_crash_keyed_writes.py)
+- The owner chose the "pad first" fix: with a WAL key file, new pads are committed to the key file before the row, while the main write lock is held. The crash test then found no row without its pad on either Python version. A fault control that restores the single transaction tears again (30% to 75% of racy kills). A kill between the two commits can leave an unused pad, which is never reclaimed. A WAL main file with a rollback-journal key file is still unprotected. There is no schema change. [Pad-first tests](../tests/test_pad_first_writes.py)
+- The approved MiniLM retrieval run finished on 2026-12-18, with all four controls passing. Under the pre-registered rule, the MiniLM hybrid showed no clear effect against lexical search (+0.005, interval -0.002 to +0.011). Links with MiniLM showed no clear effect (-0.001). Against the n-gram hybrid, MiniLM was classified as helps (+0.024, interval +0.016 to +0.031). The lexical and n-gram configurations reproduce the first run question for question. What these results mean for the design is the owner's call. [Report](../experiments/results/evermembench_retrieval_minilm.md) · [EverMemBench](evermembench.md#minilm-retrieval-run-2026-12-18)
 - Five unclosed SQLite connections in three test files were closed; the full suite on Python 3.14 now reports no unclosed-database warnings.
