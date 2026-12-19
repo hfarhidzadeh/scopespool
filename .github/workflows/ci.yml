@@ -12,7 +12,9 @@ jobs:
   test:
     # The Actions Python 3.9 build is available on this runner image.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The crash-consistency tests kill child processes hundreds of times;
+    # the suite took over 15 minutes on Python 3.14.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
